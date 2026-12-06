@@ -1,0 +1,13 @@
+{
+  "id": "network-from-scratch",
+  "number": 1,
+  "title": "A neural network from scratch",
+  "summary": "The network from the first chapter in about 150 lines of plain NumPy. Train it, break it, and read every step of learning.",
+  "level": "Foundations",
+  "minutes": 30,
+  "needs": "Python 3.9+, any laptop. Runs in under a second.",
+  "chapter": "how-a-machine-learns",
+  "problems": ["uncertainty-calibration", "ood-robustness"],
+  "run": "python network.py",
+  "files": ["README.md", "network.py", "network.ipynb", "requirements.txt"]
+}

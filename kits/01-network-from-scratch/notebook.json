@@ -1,0 +1,14 @@
+{
+  "script": "network.py",
+  "intro": "# Kit 1: A neural network from scratch\n\nThe network from the chapter *How a machine learns*, in plain NumPy. Run the cells in order. The first one saves `network.py`; the rest run it with different knobs.",
+  "runs": [
+    ["**One neuron on a ring.** Can a single straight line separate blue from orange?", "--hidden 0"],
+    ["**One neuron on two groups.** What if a straight line is enough?", "--data blobs --hidden 0"],
+    ["**Learning rate far too high.**", "--lr 40"],
+    ["**A spiral with only 3 hidden neurons.**", "--data spiral --hidden 3 --steps 6000 --lr 1"],
+    ["**The same spiral with 32.**", "--data spiral --hidden 32 --steps 8000 --lr 1"],
+    ["**Messy data, big network.** 20% of the learning dots have the wrong colour.", "--flip 0.2 --n 60 --hidden 64 --steps 20000 --lr 1"],
+    ["**Messy data, small network.** Compare accuracy on the dots it never saw.", "--flip 0.2 --n 60 --hidden 4 --steps 20000 --lr 1"]
+  ],
+  "plot": "--data spiral --hidden 32 --steps 8000 --lr 1"
+}
