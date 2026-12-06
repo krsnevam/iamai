@@ -17,7 +17,7 @@ from app import config, llm  # noqa: E402
 from app.db import Base, SessionLocal, engine  # noqa: E402
 from app.frontier import pipeline  # noqa: E402
 from app.main import drop_learner_data  # noqa: E402
-from app.seed.loader import seed  # noqa: E402
+from app.seed.loader import seed, top_up  # noqa: E402
 
 
 def main() -> int:
@@ -25,7 +25,7 @@ def main() -> int:
     Base.metadata.create_all(engine)
     db = SessionLocal()
     try:
-        seed(db)
+        seed(db) or top_up(db)
     finally:
         db.close()
     print("model:", "on" if llm.provider() else "off (offline extraction)", "| cap", config.LLM_MAX_CALLS_PER_RUN, flush=True)

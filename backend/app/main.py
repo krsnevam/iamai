@@ -10,7 +10,7 @@ from . import config, models  # noqa: F401  (models registers tables)
 from .db import Base, SessionLocal, engine
 from .frontier import pipeline
 from .routers import bridge, frontier, learning, review
-from .seed.loader import seed
+from .seed.loader import seed, top_up
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -34,6 +34,8 @@ async def lifespan(app: FastAPI):
     try:
         if seed(db):
             logging.getLogger("fp").info("seeded the concept graph, course content and open-problem list")
+        elif n := top_up(db):
+            logging.getLogger("fp").info("added %d new questions", n)
     finally:
         db.close()
     from . import llm

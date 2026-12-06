@@ -11,7 +11,7 @@ type Placement = { module: string; correct: number; of: number; reading: string 
 
 const COMPUTE = [
   { key: "none", label: "Just a phone or tablet", hint: "You can still do reading, writing and research projects." },
-  { key: "cpu", label: "A normal laptop or desktop", hint: "Enough for every lab here and most projects." },
+  { key: "cpu", label: "A normal laptop or desktop", hint: "Enough for the first starter kits and most projects." },
   { key: "small_gpu", label: "A gaming graphics card, or free cloud notebooks like Colab", hint: "" },
   { key: "gpu", label: "A serious GPU for AI work", hint: "" },
 ];
@@ -43,7 +43,7 @@ function Onboard({ progress }: { progress: Progress }) {
       <div className="stack loose narrow">
         <header className="pagehead">
           <h1>Here&apos;s where you&apos;re starting</h1>
-          <p className="lede">This is just a head start. To count an idea as learned, you&apos;ll still show it in a lab or a quick check.</p>
+          <p className="lede">This is just a head start. To count an idea as learned, you&apos;ll still show it in a quick check.</p>
         </header>
         <div className="table-wrap card">
           <table className="table">

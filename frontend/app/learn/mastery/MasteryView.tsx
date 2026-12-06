@@ -51,7 +51,7 @@ export function MasteryView() {
                     <p className="muted">{r.description}</p>
                     {r.prereqs.length > 0 && <p>Builds on: {r.prereqs.map((p) => p.name).join(", ")}</p>}
                     {r.next_review && <p>Next refresher: {fmtDate(r.next_review)}</p>}
-                    {r.evidence.length === 0 ? <p className="muted">Nothing yet. Do a lab or a quiz on this to move it.</p> : (
+                    {r.evidence.length === 0 ? <p className="muted">Nothing yet. Answer a question or explain it in your own words to move it.</p> : (
                       <ul className="changes">
                         {r.evidence.map((e, i) => (
                           <li key={i}>

@@ -100,3 +100,21 @@ export const CHAPTERS: Chapter[] = [
 
 export const chapter = (id: string) => CHAPTERS.find((c) => c.id === id)!;
 export const nextChapter = (id: string) => CHAPTERS[CHAPTERS.findIndex((c) => c.id === id) + 1] ?? null;
+
+/**
+ * Hands-on practice for each lesson: the course chapter whose widgets show the idea, and the starter kit
+ * that runs it as real code on your own computer. `doThis` says what to try.
+ */
+export type Practice = { chapter: string; kit: number | null; doThis: string };
+export const LESSON_PRACTICE: Record<string, Practice> = {
+  "data-loss": { chapter: "how-a-machine-learns", kit: 1, doThis: "Run kit 1 and watch the loss number fall as the network learns." },
+  gradients: { chapter: "how-a-machine-learns", kit: 1, doThis: "Run kit 1 with --lr 40 and see what a learning rate that is far too high does to the loss." },
+  generalization: { chapter: "how-a-machine-learns", kit: 1, doThis: "Run kit 1 with --flip 0.2, once with --hidden 64 and once with --hidden 4, and compare accuracy on the dots it never saw." },
+  "neural-nets": { chapter: "how-a-machine-learns", kit: 1, doThis: "Run kit 1 on the spiral with 3 hidden neurons, then with 32, and compare." },
+  transformers: { chapter: "attention", kit: 3, doThis: "Change one word in the attention widget and watch where “it” looks." },
+  scaling: { chapter: "next-word", kit: 3, doThis: "In the next-word chapter, give the model more text and a longer lookback, and see what improves and what it starts copying." },
+  "training-stages": { chapter: "model-to-assistant", kit: 4, doThis: "Rate replies in the chapter and watch the assistant change what it prefers." },
+  "reinforcement-learning": { chapter: "model-to-assistant", kit: null, doThis: "Reward only one trait in the rater and see the assistant overdo it." },
+  agents: { chapter: "press-send", kit: 6, doThis: "Step through the agent booking a train, then try the poisoned email." },
+  multimodality: { chapter: "words-as-numbers", kit: null, doThis: "Explore the meaning map: the same idea of “nearby means similar” is how images and words share one space." },
+};

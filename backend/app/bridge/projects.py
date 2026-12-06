@@ -26,7 +26,7 @@ TEMPLATES = {
         label="Small ablation", hours=10, compute="cpu", needs_code=True,
         title="Ablate one factor behind {name_l}",
         goal="Change one factor at a time in a small setup that shows {name_l}, and measure which factor the effect depends on.",
-        method=["Build the smallest setup in which the effect is visible (one of the course labs is often enough).",
+        method=["Build the smallest setup in which the effect is visible (starter kit 1 is often enough).",
                 "List two or three factors that might drive it. Predict, in writing, what each will do.",
                 "Vary one factor at a time, holding the rest fixed, with at least three seeds each.",
                 "Report which predictions were wrong."],
@@ -39,7 +39,7 @@ TEMPLATES = {
         method=["Write a one-paragraph definition of exactly what the set measures and what it does not.",
                 "Write 30 to 50 items by hand, with an answer key. Keep them unpublished so they stay uncontaminated.",
                 "Include matched pairs: an item and a variant that changes surface details only.",
-                "Run at least one model on it and score it. In a code cell, `import probe1` gives you Probe-1 from the nuance labs: `probe1.ask(prompt)` returns its reply."],
+                "Run at least one model on it and score it. Any assistant you have access to will do; paste each reply into your results."],
         result="The item set with its answer key, a score for at least one model, and three items that the model fails with a note on why.",
         code="# Each item: a prompt, the expected answer, and (optionally) the id of the item it is a variant of.\nitems = [\n    # {'id': 'q1', 'prompt': '...', 'answer': '...', 'variant_of': None},\n]\n\ndef score(model_answers):\n    return sum(model_answers[i['id']] == i['answer'] for i in items) / len(items)\n\nprint(len(items), 'items')\n"),
     "local_language_dataset": dict(
@@ -141,19 +141,6 @@ def draft(db: Session, p: OpenProblem, profile: dict, key: str, use_llm: bool = 
     return plan
 
 
-PREDICTION_PLACEHOLDER = "_Replace this line before you run anything: what do you think you will find, and why?_"
-
-
-def initial_cells(plan: dict) -> list[dict]:
-    # The plan itself is shown beside the notebook, so the first cell only asks for the prediction.
-    cells = [dict(id="c1", kind="markdown", source=f"## Prediction\n\n{PREDICTION_PLACEHOLDER}", output="")]
-    code = TEMPLATES[plan["template"]]["code"]
-    if code:
-        cells.append(dict(id="c2", kind="code", source=code, output=""))
-    else:
-        cells.append(dict(id="c2", kind="markdown", source="## Working notes\n\nRecord each document or item as you go, with a link to where it came from.", output=""))
-    return cells
-
 
 def submission_problems(project: dict) -> list[str]:
     """What is still missing before a project write-up is complete enough to share."""
@@ -165,7 +152,6 @@ def submission_problems(project: dict) -> list[str]:
                              ("unknown", "What's still open", "what you couldn't answer")):
         if not (w.get(key) or "").strip():
             issues.append(f"Fill in '{label}': {what}.")
-    if (project.get("plan") or {}).get("needs_code") and not any(c.get("kind") == "code" and (c.get("output") or "").strip()
-                                                                for c in project.get("cells") or []):
-        issues.append("Run at least one code cell, so your write-up rests on results you produced.")
+    if (project.get("plan") or {}).get("needs_code") and not (project.get("results") or "").strip():
+        issues.append("Run your code on your own computer and paste what it printed under 'Results', so your write-up rests on results you produced.")
     return issues

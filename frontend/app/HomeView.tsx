@@ -28,7 +28,7 @@ export function HomeView() {
   const started = ready && (p.profile.placed || p.evidence.length > 0);
   const s = summary(store);
 
-  // Which stage the learner is on: basics until most foundations are learned, then the labs, then the map.
+  // Which stage the learner is on: basics until most foundations are learned, then Break the AI, then the map.
   let stage = 0;
   if (path.data) {
     const t = path.data.totals;
@@ -94,7 +94,7 @@ export function HomeView() {
       <section className="grid2" aria-label="Why this is different">
         <div className="card stack tight">
           <h3>Progress means you can do it</h3>
-          <p className="small muted">Watching doesn’t count. Your progress only moves when you pass a lab, answer correctly or explain an idea in your own words.</p>
+          <p className="small muted">Watching doesn’t count. Your progress only moves when you answer correctly, explain an idea in your own words, or catch the AI failing.</p>
         </div>
         <div className="card stack tight">
           <h3>Every claim has a source</h3>
@@ -142,7 +142,7 @@ function YourData({ count, ready }: { count: { mastered: number; projects: numbe
         There are no accounts. Everything you do here is saved only in this browser, and the server doesn’t keep any of it.
         To move to another device, or to keep a backup, save a copy and load it there.
       </p>
-      {ready && <p className="small">Saved here now: {count.mastered} ideas learned, {count.evidence} answers and labs, {count.projects} project{count.projects === 1 ? "" : "s"}.</p>}
+      {ready && <p className="small">Saved here now: {count.mastered} ideas learned, {count.evidence} answers, {count.projects} project{count.projects === 1 ? "" : "s"}.</p>}
       <div className="row">
         <button className="btn secondary sm" onClick={download}>Save a copy</button>
         <button className="btn secondary sm" onClick={() => file.current?.click()}>Load a copy</button>

@@ -34,17 +34,11 @@ def test_learner_journey(client, modules):
             P = out.json()["progress"]
         return out
 
-    # challenge is locked until the lab is passed; only a first pass is evidence
-    lab, ch = modules[0]["lab"], modules[0]["challenge"]
-    assert call("/api/labs/data-loss-challenge/run", code=ch["solution"]).status_code == 403
-    assert not call("/api/labs/data-loss-lab/run", code=lab["starter"]).json()["changes"]
-    first = call("/api/labs/data-loss-lab/run", code=lab["solution"]).json()
-    assert first["passed"] and first["changes"] and all("name" in c for c in first["changes"])
-    assert "data-loss-lab" in P["done"]["labs"]
-    assert not call("/api/labs/data-loss-lab/run", code=lab["solution"]).json()["changes"]
-    assert call("/api/labs/data-loss-challenge/run", code=ch["solution"]).json()["passed"]
+    # lessons no longer carry runnable labs: practice happens in the starter kits, on the learner's own computer
     mod = call("/api/modules/data-loss").json()
-    assert mod["lab"]["passed"] and not mod["challenge"]["locked"]
+    assert "lab" not in mod and "challenge" not in mod and mod["questions"]
+    assert client.post("/api/labs/data-loss-lab/run", json={"code": "print(1)"}).status_code in (404, 405)
+    assert "sandbox" not in client.get("/api/meta").json()
 
     # answering the same question twice does not farm mastery
     a = call("/api/questions/data-loss-q1/answer", choice=key["data-loss-q1"]).json()
@@ -82,10 +76,10 @@ def test_learner_journey(client, modules):
     pr = client.post("/api/projects/start", json={"problem_id": top["problem_id"], "template": top["projects"][0]["template"],
                                                   "profile": P["profile"]}).json()
     assert not any(c["ok"] for c in pr["checklist"]) and pr["missing"]
-    code = next((c for c in pr["cells"] if c["kind"] == "code"), None)
-    if code:
-        out = client.post("/api/projects/run", json={"cell_id": code["id"], "cells": pr["cells"]}).json()
-        assert "output" in out
+    assert "cells" not in pr and pr["results"] == "" and "starter" in pr
+    filled = {**pr, "prediction": "I expect the baseline to win.", "results": "seed 0: 0.71\nseed 1: 0.69"}
+    ran = next((c for c in client.post("/api/projects/check", json={"project": filled}).json()["checklist"] if "running it yourself" in c["text"]), None)
+    assert ran is None or ran["ok"]
     reply = client.post("/api/tutor", json={"message": "What should I fix?", "project": pr}).json()
     assert "checks are met" in reply["content"]
 

@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { api, useApi } from "@/lib/api";
+import { useApi } from "@/lib/api";
 import { update, useStore, type LocalProject } from "@/lib/learner";
-import type { Cell, Check, Writeup } from "@/lib/types";
-import { CodeEditor, ErrorNote, Loading, Md } from "@/components/ui";
+import type { Check, Writeup } from "@/lib/types";
+import { CodeEditor, Loading } from "@/components/ui";
+import { CopyButton } from "@/components/Chapter";
 import { TutorPanel } from "@/components/TutorPanel";
 
 const WRITEUP: { key: keyof Writeup; label: string; hint: string; rows: number }[] = [
@@ -44,62 +45,26 @@ export function WorkspaceView({ projectId }: { projectId: string }) {
 
 function Workspace({ project }: { project: LocalProject }) {
   const router = useRouter();
-  const [editing, setEditing] = useState<string | null>(null);
-  const [busy, setBusy] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const { cells, writeup, plan } = project;
-  const settled = useSettled({ plan, cells, writeup }, 700);
+  const { writeup, plan, prediction, results, starter } = project;
+  const settled = useSettled({ plan, prediction, results, writeup }, 700);
   const check = useApi<{ checklist: Check[]; missing: string[] }>("/projects/check", { project: settled });
 
   const save = (patch: Partial<LocalProject>) =>
     update((s) => ({ ...s, projects: { ...s.projects, [project.id]: { ...s.projects[project.id], ...patch, updated: new Date().toISOString() } } }));
-  const setCells = (next: Cell[]) => save({ cells: next });
-  const patchCell = (id: string, patch: Partial<Cell>) => setCells(cells.map((c) => (c.id === id ? { ...c, ...patch } : c)));
 
-  function addCell(kind: Cell["kind"]) {
-    let n = cells.length + 1;
-    while (cells.some((c) => c.id === `c${n}`)) n += 1;
-    setCells([...cells, { id: `c${n}`, kind, source: "", output: "" }]);
-    if (kind === "markdown") setEditing(`c${n}`);
-  }
-
-  function move(id: string, dir: -1 | 1) {
-    const i = cells.findIndex((c) => c.id === id);
-    const j = i + dir;
-    if (j < 0 || j >= cells.length) return;
-    const next = [...cells];
-    [next[i], next[j]] = [next[j], next[i]];
-    setCells(next);
-  }
-
-  async function run(id: string) {
-    setBusy(`run-${id}`);
-    setError(null);
-    try {
-      const r = await api.post<{ output: string }>("/projects/run", { cell_id: id, cells });
-      update((s) => {
-        const cur = s.projects[project.id];
-        if (!cur) return s;
-        const next = cur.cells.map((c) => (c.id === id ? { ...c, output: r.output } : c));
-        return { ...s, projects: { ...s.projects, [project.id]: { ...cur, cells: next, updated: new Date().toISOString() } } };
-      });
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(null);
-    }
-  }
-
-  function download(kind: "md" | "ipynb") {
-    const name = project.title.replace(/[^\w]+/g, "-").replace(/^-|-$/g, "").toLowerCase().slice(0, 60) || "project";
-    const body = kind === "md" ? toMarkdown(project) : toNotebook(project);
-    const blob = new Blob([body], { type: kind === "md" ? "text/markdown" : "application/x-ipynb+json" });
+  function saveFile(name: string, body: string, type: string) {
+    const blob = new Blob([body], { type });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `${name}.${kind}`;
+    a.download = name;
     a.click();
     URL.revokeObjectURL(a.href);
+  }
+  const slug = project.title.replace(/[^\w]+/g, "-").replace(/^-|-$/g, "").toLowerCase().slice(0, 60) || "project";
+
+  function download(kind: "md" | "ipynb") {
+    saveFile(`${slug}.${kind}`, kind === "md" ? toMarkdown(project) : toNotebook(project), kind === "md" ? "text/markdown" : "application/x-ipynb+json");
   }
 
   function remove() {
@@ -145,51 +110,42 @@ function Workspace({ project }: { project: LocalProject }) {
             <p className="tiny muted">Started from a project template. Change it as you learn more.</p>
           </section>
 
-          <section className="section" aria-labelledby="nb">
-            <h2 id="nb">Notebook</h2>
-            <p className="small muted">Code runs safely, cut off from the internet, for up to 20 seconds. Running a cell runs the code cells above it first. Try <code>import probe1</code> and <code>probe1.ask(&quot;your question&quot;)</code> to test the practice AI from Break the AI.</p>
-            {cells.length === 0 && <p className="small muted">Empty for now. Add a note or some code to begin.</p>}
-            <div className="stack">
-              {cells.map((c, i) => (
-                <div key={c.id} className="card stack tight">
-                  <div className="row between">
-                    <span className="label">{c.kind === "code" ? "Code" : "Note"} · {i + 1}</span>
-                    <span className="row" style={{ gap: 4 }}>
-                      {c.kind === "markdown" && (
-                        <button className="btn quiet sm" onClick={() => setEditing(editing === c.id ? null : c.id)}>{editing === c.id ? "Done" : "Edit"}</button>
-                      )}
-                      <button className="btn quiet sm" onClick={() => move(c.id, -1)} disabled={i === 0} aria-label={`Move cell ${i + 1} up`}>↑</button>
-                      <button className="btn quiet sm" onClick={() => move(c.id, 1)} disabled={i === cells.length - 1} aria-label={`Move cell ${i + 1} down`}>↓</button>
-                      <button className="btn quiet sm" onClick={() => setCells(cells.filter((x) => x.id !== c.id))} aria-label={`Delete cell ${i + 1}`}>Delete</button>
-                    </span>
-                  </div>
-                  {c.kind === "markdown" ? (
-                    editing === c.id ? (
-                      <div className="field">
-                        <label className="sr-only" htmlFor={`md-${c.id}`}>Note {i + 1}</label>
-                        <textarea id={`md-${c.id}`} rows={Math.min(20, Math.max(4, c.source.split("\n").length + 1))} value={c.source}
-                                  onChange={(e) => patchCell(c.id, { source: e.target.value })} />
-                        <span className="hint">You can use Markdown for headings, lists and links.</span>
-                      </div>
-                    ) : c.source.trim() ? <Md>{c.source}</Md> : <p className="small muted">Empty note. Choose Edit to write in it.</p>
-                  ) : (
-                    <>
-                      <CodeEditor label={`Code cell ${i + 1}`} value={c.source} onChange={(v) => patchCell(c.id, { source: v })}
-                                  rows={Math.min(24, Math.max(4, c.source.split("\n").length + 1))} />
-                      <div>
-                        <button className="btn secondary sm" onClick={() => run(c.id)} disabled={busy !== null}>
-                          {busy === `run-${c.id}` ? "Running…" : "Run"}
-                        </button>
-                      </div>
-                      {c.output && <pre className="output" tabIndex={0} aria-label={`Output of cell ${i + 1}`}>{c.output}</pre>}
-                    </>
-                  )}
-                </div>
-              ))}
+          <section className="section" aria-labelledby="pred">
+            <h2 id="pred">Your prediction</h2>
+            <div className="field">
+              <label htmlFor="prediction">What do you expect to find, and why?</label>
+              <span className="hint">Write it before you run anything. A result only teaches you something if it could have surprised you.</span>
+              <textarea id="prediction" rows={3} value={prediction} maxLength={4000} onChange={(e) => save({ prediction: e.target.value })} />
             </div>
-            <div className="row">
-              <button className="btn secondary sm" onClick={() => addCell("code")}>Add code</button>
-              <button className="btn secondary sm" onClick={() => addCell("markdown")}>Add a note</button>
+          </section>
+
+          <section className="section" aria-labelledby="run">
+            <h2 id="run">{plan.needs_code ? "Run it on your computer" : "Do the work"}</h2>
+            {plan.needs_code ? (
+              <>
+                <p className="small muted">
+                  Projects run on your own computer, not on this site, so you can take as long and use as much data as you need.
+                  New to running Python? <Link href="/kits/network-from-scratch">Starter kit 1</Link> walks you through it, and its notebook opens in Google Colab with nothing to install.
+                </p>
+                {starter && (
+                  <div className="stack tight">
+                    <CodeEditor label="Starter script" value={starter} onChange={(v) => save({ starter: v })} rows={Math.min(18, Math.max(6, starter.split("\n").length + 1))} />
+                    <div className="row">
+                      <CopyButton text={starter} label="Copy the script" />
+                      <button className="btn secondary sm" onClick={() => saveFile(`${slug}.py`, starter, "text/x-python")}>Download (.py)</button>
+                    </div>
+                  </div>
+                )}
+              </>
+            ) : (
+              <p className="small muted">This project needs no code. Collect your items as you go, each with a link to where it came from.</p>
+            )}
+            <div className="field">
+              <label htmlFor="results">{plan.needs_code ? "Results: paste what it printed" : "Your items and notes"}</label>
+              <span className="hint">{plan.needs_code
+                ? "Paste the output of every run, including the ones that went wrong, and note what you changed between runs."
+                : "One item per line is fine. Note where each came from."}</span>
+              <textarea id="results" className="mono" rows={10} value={results} maxLength={40000} onChange={(e) => save({ results: e.target.value })} />
             </div>
           </section>
 
@@ -206,7 +162,6 @@ function Workspace({ project }: { project: LocalProject }) {
             ))}
           </section>
 
-          <ErrorNote error={error} />
           <section className="card stack" aria-labelledby="share">
             <h2 id="share">Share it</h2>
             <p className="small muted">
@@ -255,7 +210,7 @@ function Workspace({ project }: { project: LocalProject }) {
             )}
             <p className="tiny muted">An automatic check of the shape of your project. It can&apos;t tell whether your conclusions are right.</p>
           </section>
-          <TutorPanel thread={`project:${project.id}`} title="Research mentor" name="Mentor" project={{ plan, cells, writeup }}
+          <TutorPanel thread={`project:${project.id}`} title="Research mentor" name="Mentor" project={{ plan, prediction, results, writeup }}
                       intro="The mentor reviews your plan, points to related papers, and tells you what to tighten. It won't do the project for you."
                       placeholder="Ask about your plan or results" suggestions={["What should I fix first?", "What do the papers say?"]} />
         </aside>
@@ -274,29 +229,26 @@ function toMarkdown(p: LocalProject): string {
     `**Done when:** ${p.plan.result_criterion}`, "",
   ];
   if (p.plan.anchor) out.push(`**Why it matters:** “${p.plan.anchor.text}” — [${p.plan.anchor.source}](${p.plan.anchor.href})`, "");
+  out.push("## Prediction", "", p.prediction || "_(not written)_", "");
   out.push("## Summary", "", w.summary || "_(not written)_", "", "## What I found", "", w.known || "_(not written)_", "",
-    "## What I think", "", w.believed || "_(not written)_", "", "## What's still open", "", w.unknown || "_(not written)_", "", "## Notebook", "");
-  for (const c of p.cells) {
-    if (c.kind === "markdown") out.push(c.source, "");
-    else {
-      out.push("```python", c.source, "```", "");
-      if (c.output) out.push("Output:", "", "```", c.output, "```", "");
-    }
-  }
+    "## What I think", "", w.believed || "_(not written)_", "", "## What's still open", "", w.unknown || "_(not written)_", "");
+  if (p.starter.trim()) out.push("## Code", "", "```python", p.starter, "```", "");
+  out.push(p.plan.needs_code ? "## Results" : "## Items and notes", "", p.results.trim() ? ["```", p.results, "```"].join("\n") : "_(none yet)_", "");
   return out.join("\n");
 }
 
+/** A notebook that opens in Jupyter or Google Colab, with the starter script ready to run. */
 function toNotebook(p: LocalProject): string {
   const lines = (s: string) => s.split("\n").map((l, i, a) => (i < a.length - 1 ? `${l}\n` : l));
+  const md = (s: string) => ({ cell_type: "markdown", metadata: {}, source: lines(s) });
   const intro = `# ${p.title}\n\nOn the open problem **${p.problem.name}**: ${p.problem.definition}\n\n**Goal:** ${p.plan.goal}\n\n**Done when:** ${p.plan.result_criterion}`;
   const write = `## Write-up\n\n**Summary.** ${p.writeup.summary}\n\n**What I found.** ${p.writeup.known}\n\n**What I think.** ${p.writeup.believed}\n\n**What's still open.** ${p.writeup.unknown}`;
   const cells = [
-    { cell_type: "markdown", metadata: {}, source: lines(intro) },
-    ...p.cells.map((c) => c.kind === "markdown"
-      ? { cell_type: "markdown", metadata: {}, source: lines(c.source) }
-      : { cell_type: "code", metadata: {}, execution_count: null, source: lines(c.source),
-          outputs: c.output ? [{ output_type: "stream", name: "stdout", text: lines(c.output) }] : [] }),
-    { cell_type: "markdown", metadata: {}, source: lines(write) },
+    md(intro),
+    md(`## Prediction\n\n${p.prediction || "_Write what you expect before you run anything._"}`),
+    ...(p.starter.trim() ? [{ cell_type: "code", metadata: {}, execution_count: null, source: lines(p.starter), outputs: [] }] : []),
+    ...(p.results.trim() ? [md(`## Results so far\n\n\`\`\`\n${p.results}\n\`\`\``)] : []),
+    md(write),
   ];
   return JSON.stringify({ cells, metadata: { kernelspec: { name: "python3", display_name: "Python 3", language: "python" } }, nbformat: 4, nbformat_minor: 5 }, null, 1);
 }

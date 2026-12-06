@@ -28,14 +28,10 @@ def path(db: Session, progress: dict) -> dict:
     mastery = progress["mastery"]
     p = lambda cid: bkt.p_of(progress, cid)  # noqa: E731
     d = progress["done"]
-    done = {"labs": set(d["labs"]), "correct": set(d["correct"]), "answered": set(d["answered"]), "nuance": set(d["nuance"])}
+    done = {"correct": set(d["correct"]), "answered": set(d["answered"]), "nuance": set(d["nuance"])}
     goals = progress["profile"].get("goals") or []
     contents = db.query(Content).all()
     questions = db.query(Question).all()
-    by_module_content = defaultdict(dict)
-    for c in contents:
-        if c.module_id:
-            by_module_content[c.module_id][c.type] = c
     q_by_module = defaultdict(list)
     for q in questions:
         if q.module_id:
@@ -50,13 +46,11 @@ def path(db: Session, progress: dict) -> dict:
         qs = q_by_module[m.id]
         mcqs = [q for q in qs if q.kind == "mcq"]
         explain = next(q for q in qs if q.kind == "explain")
-        lab, ch = by_module_content[m.id]["lab"], by_module_content[m.id]["challenge"]
         modules.append(dict(
             id=m.id, order=m.order, title=m.title, summary=m.summary, tracks=m.tracks,
             concepts=[dict(id=c.id, name=c.name, p=round(p(c.id), 3), mastered=p(c.id) >= THR) for c in cs],
             mastered=mastered, total=len(cs),
             status="mastered" if mastered == len(cs) else ("in_progress" if mastered or any(p(c.id) > config.PRIOR_MASTERY + 0.01 for c in cs) else "not_started"),
-            lab_passed=lab.id in done["labs"], challenge_passed=ch.id in done["labs"],
             questions_correct=sum(q.id in done["correct"] for q in mcqs), questions_total=len(mcqs),
             explain_passed=explain.id in done["correct"],
             relevant=bool(set(m.tracks) & set(goals))))
@@ -81,26 +75,19 @@ def path(db: Session, progress: dict) -> dict:
         if ready:
             c = ready[0]
             mod = next(m for m in modules if m["id"] == c.module_id)
-            lab, ch = by_module_content[c.module_id]["lab"], by_module_content[c.module_id]["challenge"]
             mcq = [q for q in q_by_module[c.module_id] if q.kind == "mcq" and c.id in q.concept_ids and q.id not in done["correct"]]
             explain = next(q for q in q_by_module[c.module_id] if q.kind == "explain")
             fresh = mod["status"] == "not_started"
-            if c.id in lab.concept_ids and lab.id not in done["labs"]:
-                act, label = "lab", f"Try it: {lab.title}"
-            elif c.id in ch.concept_ids and ch.id not in done["labs"] and lab.id in done["labs"]:
-                act, label = "challenge", f"Break it: {ch.title}"
-            elif mcq:
+            if mcq:
                 act, label = "check", "Check what you know"
             elif c.id in explain.concept_ids and explain.id not in done["correct"]:
                 act, label = "check", "Explain it in your own words"
-            elif lab.id not in done["labs"]:
-                act, label = "lab", f"Try it: {lab.title}"
             else:
                 act, label = "check", "Check what you know"
             if fresh:
                 act, label = "explanation", f"Lesson {mod['order']}: {mod['title']}"
             nxt = dict(type=act, href=f"/learn/{c.module_id}#{act}", module_id=c.module_id, concept_id=c.id, title=label,
-                       reason=("A short read, then you try it yourself in code." if fresh else
+                       reason=("A short read, then a few quick questions to check it stuck." if fresh else
                                f"Next up: {c.name}. You know what comes before it, so it should click."))
     if nxt is None:
         todo = [n for n in nuance if not n["passed"]]
@@ -110,7 +97,7 @@ def path(db: Session, progress: dict) -> dict:
                        reason="You have the basics. Now catch the AI failing the way real ones do.")
     if nxt is None:
         nxt = dict(type="frontier", href="/bridge", title="Find a problem to work on",
-                   reason="You've done the basics and the labs. See which open problems fit you.")
+                   reason="You've learned the basics and caught the AI failing. See which open problems fit you.")
 
     ready_nuance = [n for n in nuance if n["ready"] and not n["passed"]]
     total = [c for c in concepts.values() if c.layer in ("foundation", "nuance")]

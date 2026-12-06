@@ -6,6 +6,7 @@ from .extra_questions import EXTRA
 from .modules_a import MODULES_A
 from .modules_b import MODULES_B
 from .nuance import NUANCE_CONCEPTS, NUANCE_LABS
+from .practice_questions import MORE
 from .problems import PROBLEMS
 
 MODULES = MODULES_A + MODULES_B
@@ -31,6 +32,35 @@ def _check_graph(concepts: dict[str, list[str]]) -> None:
         visit(c)
 
 
+def _mcqs(m: dict) -> list[tuple[str, dict]]:
+    """A module's multiple-choice questions with their ids. New questions are only ever appended, so ids stay stable."""
+    return [(f"{m['id']}-q{i + 1}", q) for i, q in enumerate(m["questions"] + EXTRA.get(m["id"], []) + MORE.get(m["id"], []))]
+
+
+def _mcq(module_id: str, qid: str, q: dict) -> Question:
+    return Question(id=qid, module_id=module_id, kind="mcq", prompt=q["prompt"], options=q["options"], answer_index=q["answer"],
+                    why=q["why"], hint=q.get("hint", ""), concept_ids=[q["concept"]], diagnostic=q.get("diagnostic", False))
+
+
+def top_up(db: Session) -> int:
+    """Bring a database seeded earlier up to date: add new questions and refresh lesson text. Returns how many rows changed."""
+    have = {qid for (qid,) in db.query(Question.id)}
+    added = 0
+    for m in MODULES:
+        e = db.get(Content, f"{m['id']}-explanation")
+        if e is not None and e.body != m["explanation"].strip():
+            e.body = m["explanation"].strip()
+            added += 1
+    for m in MODULES:
+        for qid, q in _mcqs(m):
+            if qid not in have:
+                db.add(_mcq(m["id"], qid, q))
+                added += 1
+    if added:
+        db.commit()
+    return added
+
+
 def seed(db: Session) -> bool:
     if db.query(Module).first():
         return False
@@ -52,10 +82,8 @@ def seed(db: Session) -> bool:
             db.add(Content(id=f"{m['id']}-{kind}", module_id=m["id"], type=kind, title=t["title"], body=t["body"],
                            starter_code=t["starter"], check_code=t["check"], solution_code=t["solution"],
                            hints=t["hints"], concept_ids=t["concepts"], order=order))
-        for i, q in enumerate(m["questions"] + EXTRA.get(m["id"], [])):
-            db.add(Question(id=f"{m['id']}-q{i + 1}", module_id=m["id"], kind="mcq", prompt=q["prompt"],
-                            options=q["options"], answer_index=q["answer"], why=q["why"], hint=q.get("hint", ""),
-                            concept_ids=[q["concept"]], diagnostic=q.get("diagnostic", False)))
+        for qid, q in _mcqs(m):
+            db.add(_mcq(m["id"], qid, q))
         e = m["explain"]
         db.add(Question(id=f"{m['id']}-explain", module_id=m["id"], kind="explain", prompt=e["prompt"],
                         rubric=e["rubric"], concept_ids=e["concepts"]))

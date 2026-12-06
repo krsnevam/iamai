@@ -1,17 +1,15 @@
 """Bridge API: ranked problems, starter projects, the project workspace, the gallery, and the
 frontier-explanation test from the design doc's success criteria."""
 import re
-from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from .. import sandbox
 from ..bridge import mentor, projects
 from ..bridge.readiness import Graph, rank
 from ..db import get_db
-from ..learning import bkt, grading, probe_model
+from ..learning import bkt, grading
 from ..learning.bkt import Progress
 from ..models import OpenProblem
 from .frontier import _counts, problem_summary
@@ -33,41 +31,10 @@ class ProjectIn(BaseModel):
     project: dict
 
 
-class CellRunIn(BaseModel):
-    cell_id: str
-    cells: list[dict]
-
-
 class FrontierTestIn(BaseModel):
     built: str = Field("", max_length=5000)
     cannot: str = Field("", max_length=5000)
     action: str = Field("", max_length=5000)
-
-
-# Probe-1 is importable from project notebooks, so evaluation projects have a model to run offline.
-PROBE_MODULES = {
-    "_probe_model": Path(probe_model.__file__).read_text(),
-    "probe1": '''"""Probe-1, the practice model from the nuance labs, for use in project notebooks."""
-import _probe_model as _pm
-
-
-def ask(prompt, document=None):
-    """Ask one question with no earlier conversation. Returns the reply text."""
-    return _pm.respond([], prompt, document)[0]
-
-
-class Chat:
-    """A conversation that remembers its earlier turns."""
-
-    def __init__(self):
-        self._history = []
-
-    def send(self, prompt, document=None):
-        text, meta = _pm.respond(self._history, prompt, document)
-        self._history += [{"role": "user", "text": prompt}, {"role": "model", "text": text, "meta": meta}]
-        return text
-''',
-}
 
 
 @router.post("/bridge")
@@ -112,38 +79,12 @@ def start_project(body: StartIn, db: Session = Depends(get_db)):
         raise HTTPException(404, "No such problem or project template.")
     plan = projects.draft(db, p, body.profile, body.template)
     return checked(dict(title=plan["title"], template=body.template, problem=dict(id=p.id, name=p.name, definition=p.definition),
-                        plan=plan, cells=projects.initial_cells(plan), writeup=dict(summary="", known="", believed="", unknown="")))
+                        plan=plan, starter=projects.TEMPLATES[body.template]["code"], prediction="", results="", writeup=dict(summary="", known="", believed="", unknown="")))
 
 
 @router.post("/projects/check")
 def check_project(body: ProjectIn):
     return checked(body.project)
-
-
-def _clean_cells(cells: list[dict]) -> list[dict]:
-    out = []
-    for i, c in enumerate(cells[:60]):
-        out.append(dict(id=str(c.get("id") or f"c{i + 1}")[:20], kind="code" if c.get("kind") == "code" else "markdown",
-                        source=str(c.get("source", ""))[:40_000], output=str(c.get("output", ""))[:20_000]))
-    return out
-
-
-@router.post("/projects/run")
-def run_cell(body: CellRunIn):
-    """Run a code cell. Like a notebook, earlier code cells run first so their names are defined."""
-    cells = _clean_cells(body.cells)
-    idx = next((i for i, c in enumerate(cells) if c["id"] == body.cell_id and c["kind"] == "code"), None)
-    if idx is None:
-        raise HTTPException(404, "No such code cell.")
-    marker = "@@FP_CELL@@"
-    before = "\n\n".join(c["source"] for c in cells[:idx] if c["kind"] == "code")
-    res = sandbox.run(f"{before}\n\nprint({marker!r})\n\n{cells[idx]['source']}\n", modules=PROBE_MODULES)
-    out = res["stdout"] or ""
-    out = out.split(marker + "\n", 1)[1] if marker in out else ("" if res["error"] else out)
-    if res["error"]:
-        note = "" if marker in (res["stdout"] or "") else "(the error is in an earlier cell)\n"
-        out = (out + "\n" if out else "") + note + res["error"]
-    return {"cell_id": body.cell_id, "output": out.strip() or "(no output)", "error": bool(res["error"])}
 
 
 # ------------------------------------------------------------------ frontier-explanation test

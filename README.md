@@ -3,8 +3,8 @@
 A local build of the *AI Frontier Learning System* design (Draft v0.1): one platform with three engines over one
 knowledge graph.
 
-- **Learning Engine** — a prerequisite graph of concepts, ten foundation modules (explanation, runnable lab,
-  failure-mode challenge, mastery check), six nuance labs, a Bayesian learner model, a path planner with spaced
+- **Learning Engine** — a prerequisite graph of concepts, ten foundation modules (explanation, a pointer to
+  the matching course chapter and starter kit, mastery check), six nuance labs, a Bayesian learner model, a path planner with spaced
   review, and a retrieval-grounded tutor.
 - **Frontier Engine** — ingests arXiv, extracts gap and result statements with a pointer to the exact source
   passage, attaches them to canonical open problems, scores and tracks them, and queues every proposed change for a
@@ -20,7 +20,7 @@ page). Builds before this one stored learner tables on the server; they are drop
 ## Run it
 
 Requirements: [uv](https://docs.astral.sh/uv/) (it installs Python 3.12 itself), Node.js 20+, and internet access
-on first start. On Linux, `bubblewrap` (`bwrap`) is used to sandbox lab code if it is installed.
+on first start. The site never runs learner code: hands-on work happens in the starter kits, on the learner's own computer.
 
 ```bash
 ./run.sh          # backend on :8000, frontend on :3000
@@ -146,7 +146,6 @@ backend/app/
   frontier/    ingest -> extract -> cluster/attach -> status and scores -> review; pipeline + scheduler
   bridge/      readiness and ranking, project templates, research mentor
   routers/     HTTP API (learning, frontier, bridge, review)
-  sandbox.py   runs learner code in a child process (bubblewrap when available)
 frontend/      Next.js app; see frontend/README.md
 ```
 
@@ -157,7 +156,7 @@ Substitutions made so it runs on one machine with no setup:
 | Design | This build |
 | --- | --- |
 | Postgres + pgvector | SQLite, with vectors searched in memory (numpy) |
-| Containerised notebooks / JupyterHub | Code cells run in a `bubblewrap` sandbox: no network, read-only filesystem, 20 s and 2 GB limits. Without `bwrap` it falls back to a plain child process with resource limits, which is **not** a security boundary |
+| Containerised notebooks / JupyterHub | None needed: code runs on the learner's own computer (starter kits, or the .ipynb a project exports, which also opens in Google Colab) |
 | Prefect / Airflow | A scheduler thread inside the backend process |
 | Nuance labs on a live model | **Probe-1**, a small deterministic practice model with deliberate, documented flaws, so findings can be graded exactly. It is not a language model |
 | Frontier LLM for extraction and tutoring | Used when credentials exist (untested, see above); otherwise rule-based fallbacks |

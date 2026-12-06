@@ -21,10 +21,10 @@ export type Plan = {
   result_criterion: string; compute: string; needs_code: boolean; drafted_by: string;
   anchor: { claim_id: number; text: string; source: string; href: string; year: number | null } | null;
 };
-export type Cell = { id: string; kind: "code" | "markdown"; source: string; output: string };
 export type Writeup = { summary: string; known: string; believed: string; unknown: string };
 export type Check = { ok: boolean; text: string; fix: string };
 export type CheckedProject = {
   title: string; template: string; problem: { id: string; name: string; definition: string }; plan: Plan;
-  cells: Cell[]; writeup: Writeup; checklist: Check[]; missing: string[];
+  /** A starter script to run on your own computer (empty for projects that need no code). */
+  starter: string; prediction: string; results: string; writeup: Writeup; checklist: Check[]; missing: string[];
 };

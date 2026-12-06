@@ -1,4 +1,3 @@
-import pytest
 
 from app import config
 from app.frontier import extract

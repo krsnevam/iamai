@@ -5,7 +5,7 @@
  * calls that need progress send it, and calls that change it return it updated.
  */
 import { useCallback, useSyncExternalStore } from "react";
-import type { Cell, ChatMsg, Grade, Plan, Writeup } from "./types";
+import type { ChatMsg, Grade, Plan, Writeup } from "./types";
 
 export type MasteryEntry = { p: number; n: number; last: string | null; next: string | null; interval: number };
 export type Profile = { goals: string[]; background: string; compute_budget: string; hours_per_week: number; language: string; placed: boolean };
@@ -16,18 +16,18 @@ export type Progress = {
   counted: Record<string, string>;
   evidence: { c: string; kind: string; ok: boolean; ref: string; before: number; after: number; at: string }[];
 };
-export type LabWork = { code: string; last?: { stdout: string; checks: { name: string; ok: boolean; message?: string }[]; passed: boolean } };
 export type AnswerWork = { answer: string; correct: boolean; feedback: { why?: string; hint?: string } | Grade };
 export type NuanceWork = { turns: Turn[]; passed?: boolean; result?: unknown };
 export type Turn = { i: number; role: string; text: string; document?: string; which?: string; accuracy?: number | null; items?: unknown[]; request?: unknown[]; meta?: Record<string, unknown> };
 export type LocalProject = {
   id: string; title: string; template: string; problem: { id: string; name: string; definition: string }; plan: Plan;
-  cells: Cell[]; writeup: Writeup; created: string; updated: string;
+  starter: string; prediction: string; results: string; writeup: Writeup; created: string; updated: string;
 };
+/** Projects saved before the in-app notebook was removed kept their work in cells. */
+type OldCell = { kind: "code" | "markdown"; source: string; output: string };
 export type Store = {
   version: 2;
   progress: Progress;
-  labs: Record<string, LabWork>;
   answers: Record<string, AnswerWork>;
   nuance: Record<string, NuanceWork>;
   chats: Record<string, ChatMsg[]>;
@@ -47,7 +47,7 @@ export function blankProgress(): Progress {
 }
 
 function blank(): Store {
-  return { version: 2, progress: blankProgress(), labs: {}, answers: {}, nuance: {}, chats: {}, projects: {}, course: {} };
+  return { version: 2, progress: blankProgress(), answers: {}, nuance: {}, chats: {}, projects: {}, course: {} };
 }
 
 let cache: { raw: string | null; value: Store } | null = null;
@@ -62,12 +62,26 @@ function read(): Store {
     try {
       const parsed = JSON.parse(raw) as Partial<Store>;
       value = { ...value, ...parsed, progress: { ...value.progress, ...(parsed.progress ?? {}) } };
+      value.projects = Object.fromEntries(Object.entries(value.projects).map(([id, p]) => [id, upgradeProject(p)]));
     } catch {
       /* unreadable: start fresh */
     }
   }
   cache = { raw, value };
   return value;
+}
+
+/** Carry an older project's notebook over into the prediction and results fields, so no work is lost. */
+function upgradeProject(p: LocalProject & { cells?: OldCell[] }): LocalProject {
+  if (!p.cells) return p;
+  const { cells, ...rest } = p;
+  const notes = cells.filter((c) => c.kind === "markdown").map((c) => c.source.replace(/^## Prediction\s*/, "").replace(/^_Replace this line.*_$/m, "").trim()).filter(Boolean);
+  const code = cells.filter((c) => c.kind === "code");
+  const ran = code.filter((c) => c.output.trim() && c.output.trim() !== "(no output)").map((c) => c.output.trim());
+  return {
+    ...rest, prediction: rest.prediction ?? notes.join("\n\n"), results: rest.results ?? ran.join("\n\n"),
+    starter: rest.starter ?? code.map((c) => c.source).join("\n\n"),
+  };
 }
 
 function write(next: Store) {

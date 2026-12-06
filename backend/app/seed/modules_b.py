@@ -722,7 +722,7 @@ M9 = dict(
              description="Step limits, permission checks and human approval that bound what an autonomous agent can do."),
     ],
     explanation="""
-A language model on its own produces text. An **agent** is that model placed in a loop: it proposes an action, a harness executes it, the result is appended to the context, and the model decides what to do next. The **agent loop** is simple code; you will write it in the lab.
+A language model on its own produces text. An **agent** is that model placed in a loop: it proposes an action, a harness executes it, the result is appended to the context, and the model decides what to do next. The **agent loop** is simple code; you can step through one in chapter 8 of the course, "What happens when you press send".
 
 **Tool use** is what makes the loop useful. The model emits a structured request (run this code, search for this, read this file), the harness runs it, and the output comes back as text. The model never touches the world directly; the harness does, which is exactly where safety controls belong.
 

@@ -6,22 +6,20 @@ import { api, useApi } from "@/lib/api";
 import { currentProgress, saveProgress, update, useProgress, useStore, type Progress } from "@/lib/learner";
 import type { Change, Grade } from "@/lib/types";
 import { Celebrate, Changes, ErrorNote, Loading, Md, Meter, Rubric } from "@/components/ui";
-import { LabPanel, type Lab } from "@/components/LabPanel";
+import { PracticeCard } from "@/components/PracticeCard";
 import { TutorPanel } from "@/components/TutorPanel";
 
 type Q = { id: string; kind: "mcq" | "explain"; prompt: string; options: string[] | null; concepts: string[] };
 type ModuleData = {
   id: string; order: number; title: string; summary: string; explanation: string;
   concepts: { id: string; name: string; description: string; p: number; mastered: boolean }[];
-  lab: Lab; challenge: Lab; questions: Q[];
+  questions: Q[];
   prev: { id: string; title: string } | null; next: { id: string; title: string } | null;
 };
 type AnswerResult = { correct: boolean; feedback: { why?: string; hint?: string } & Partial<Grade>; changes: Change[]; counted: boolean; note: string; progress?: Progress };
 
 const TABS = [
   { key: "explanation", label: "Read" },
-  { key: "lab", label: "Try it" },
-  { key: "challenge", label: "Break it" },
   { key: "check", label: "Check yourself" },
 ] as const;
 type Tab = (typeof TABS)[number]["key"];
@@ -58,7 +56,7 @@ export function ModuleView({ moduleId }: { moduleId: string }) {
   }
   if (!data) return null;
   const mcqs = data.questions.filter((q) => q.kind === "mcq");
-  const done = { lab: data.lab.passed, challenge: data.challenge.passed, check: data.questions.every((q) => store.answers[q.id]?.correct) };
+  const done = { check: data.questions.every((q) => store.answers[q.id]?.correct) };
 
   return (
     <div className="stack">
@@ -73,7 +71,7 @@ export function ModuleView({ moduleId }: { moduleId: string }) {
             {TABS.map((t) => (
               <button key={t.key} role="tab" id={`tab-${t.key}`} aria-selected={tab === t.key} aria-controls={`panel-${t.key}`} onClick={() => go(t.key)}>
                 {t.label}
-                {t.key !== "explanation" && done[t.key] && <span className="badge ok">Done</span>}
+                {t.key === "check" && done.check && <span className="badge ok">Done</span>}
               </button>
             ))}
           </div>
@@ -81,17 +79,10 @@ export function ModuleView({ moduleId }: { moduleId: string }) {
             {tab === "explanation" && (
               <>
                 <Md>{data.explanation}</Md>
-                <div><button className="btn" onClick={() => go("lab")}>Now try it yourself</button></div>
+                <PracticeCard moduleId={data.id} />
+                <div><button className="btn" onClick={() => go("check")}>Check what you know</button></div>
               </>
             )}
-            {tab === "lab" && <LabPanel key={data.lab.id} lab={data.lab} />}
-            {tab === "challenge" && (data.challenge.locked ? (
-              <div className="empty">
-                <h2>{data.challenge.title}</h2>
-                <p>This one builds on the lab, so finish the lab first and it opens here.</p>
-                <button className="btn" onClick={() => go("lab")}>Go to the lab</button>
-              </div>
-            ) : <LabPanel key={data.challenge.id} lab={data.challenge} />)}
             {tab === "check" && (
               <div className="stack loose">
                 <p className="muted">

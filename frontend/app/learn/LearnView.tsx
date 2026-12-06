@@ -11,14 +11,14 @@ export type PathData = {
   due_reviews: { concept_id: string; name: string }[];
   modules: {
     id: string; order: number; title: string; summary: string; concepts: ConceptLite[]; mastered: number; total: number;
-    status: "mastered" | "in_progress" | "not_started"; lab_passed: boolean; challenge_passed: boolean; explain_passed: boolean; relevant: boolean;
+    status: "mastered" | "in_progress" | "not_started"; explain_passed: boolean; relevant: boolean;
   }[];
   nuance: { id: string; title: string; passed: boolean; ready: boolean; missing: { id: string; name: string; module_id: string | null }[]; concepts: ConceptLite[] }[];
   totals: { concepts: number; mastered: number; foundation: number; foundation_mastered: number; evidence: number };
 };
 
 const NEXT_VERB: Record<string, string> = {
-  review: "Do a quick refresher", explanation: "Start reading", lab: "Open the lab", challenge: "Try the challenge",
+  review: "Do a quick refresher", explanation: "Start reading",
   check: "Check what you know", nuance: "Open the lab", frontier: "Find a problem to work on",
 };
 

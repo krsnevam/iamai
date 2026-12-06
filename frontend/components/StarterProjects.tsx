@@ -28,7 +28,7 @@ export function StarterProjects({ problemId, plans }: { problemId: string; plans
       const now = new Date().toISOString();
       update((s) => ({
         ...s,
-        projects: { ...s.projects, [id]: { id, title: pr.title, template, problem: pr.problem, plan: pr.plan, cells: pr.cells, writeup: pr.writeup, created: now, updated: now } },
+        projects: { ...s.projects, [id]: { id, title: pr.title, template, problem: pr.problem, plan: pr.plan, starter: pr.starter, prediction: pr.prediction, results: pr.results, writeup: pr.writeup, created: now, updated: now } },
       }));
       router.push(`/projects/${id}`);
     } catch (e) {

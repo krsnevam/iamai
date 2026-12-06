@@ -1,4 +1,4 @@
-"""Learning Engine API: placement, path, modules, labs, mastery checks, review, tutor, nuance labs.
+"""Learning Engine API: placement, path, modules, mastery checks, review, tutor, nuance labs.
 
 The server keeps no learner data. Endpoints that need a learner's progress take it in the request
 body (`progress`, as the browser stores it) and return it updated; the browser saves it.
@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from .. import config, llm, sandbox
+from .. import config, llm
 from ..db import get_db
 from ..learning import bkt, grading, nuance, planner, probe_model, tutor
 from ..learning.bkt import Progress
@@ -31,10 +31,6 @@ class PlaceIn(WithProgress):
     hours_per_week: int = Field(5, ge=1, le=60)
     language: str = "English"
     answers: dict[str, int | None] = {}
-
-
-class RunIn(WithProgress):
-    code: str = Field(max_length=40_000)
 
 
 class AnswerIn(WithProgress):
@@ -75,7 +71,7 @@ def names(db: Session) -> dict[str, str]:
 
 @router.get("/meta")
 def meta():
-    return {"goals": GOALS, "llm": llm.status(), "sandbox": sandbox.isolation(), "mastery_threshold": config.MASTERY_THRESHOLD,
+    return {"goals": GOALS, "llm": llm.status(), "mastery_threshold": config.MASTERY_THRESHOLD,
             "stores_learner_data": False}
 
 
@@ -142,60 +138,24 @@ def list_modules(db: Session = Depends(get_db)):
     return [dict(id=m.id, order=m.order, title=m.title, summary=m.summary) for m in db.query(Module).order_by(Module.order)]
 
 
-def _lab_out(c: Content, passed: bool, locked: bool = False) -> dict:
-    out = dict(id=c.id, type=c.type, title=c.title, body=c.body, locked=locked, n_hints=len(c.hints), concepts=c.concept_ids, passed=passed)
-    if not locked:
-        out["starter"] = c.starter_code
-    return out
-
-
 @router.post("/modules/{module_id}")
 def get_module(module_id: str, body: WithProgress, db: Session = Depends(get_db)):
     m = db.get(Module, module_id)
     if m is None:
         raise HTTPException(404, "No such module.")
     pr = bkt.load(body.progress)
-    labs = set(pr["done"]["labs"])
-    contents = {c.type: c for c in db.query(Content).filter(Content.module_id == module_id)}
-    lab = _lab_out(contents["lab"], contents["lab"].id in labs)
-    challenge = _lab_out(contents["challenge"], contents["challenge"].id in labs, locked=not lab["passed"])
+    explanation = db.query(Content).filter(Content.module_id == module_id, Content.type == "explanation").one()
     concepts = db.query(Concept).filter(Concept.module_id == module_id).order_by(Concept.order).all()
     nm = {c.id: c.name for c in concepts}
     questions = [dict(id=q.id, kind=q.kind, prompt=q.prompt, options=q.options, concepts=[nm.get(c, c) for c in q.concept_ids])
                  for q in db.query(Question).filter(Question.module_id == module_id).order_by(Question.kind.desc(), Question.id)]
     prev = db.query(Module).filter(Module.order == m.order - 1).first()
     nxt = db.query(Module).filter(Module.order == m.order + 1).first()
-    return dict(id=m.id, order=m.order, title=m.title, summary=m.summary, explanation=contents["explanation"].body,
+    return dict(id=m.id, order=m.order, title=m.title, summary=m.summary, explanation=explanation.body,
                 concepts=[dict(id=c.id, name=c.name, description=c.description, p=round(bkt.p_of(pr, c.id), 3),
                                mastered=bkt.p_of(pr, c.id) >= config.MASTERY_THRESHOLD) for c in concepts],
-                lab=lab, challenge=challenge, questions=questions,
+                questions=questions,
                 prev=dict(id=prev.id, title=prev.title) if prev else None, next=dict(id=nxt.id, title=nxt.title) if nxt else None)
-
-
-@router.post("/labs/{content_id}/run")
-def run_lab(content_id: str, body: RunIn, db: Session = Depends(get_db)):
-    c = db.get(Content, content_id)
-    if c is None or c.type not in ("lab", "challenge"):
-        raise HTTPException(404, "No such lab.")
-    pr = bkt.load(body.progress)
-    if c.type == "challenge" and c.id.replace("-challenge", "-lab") not in pr["done"]["labs"]:
-        raise HTTPException(403, "Pass the lab first; the challenge builds on it.")
-    res = sandbox.run(body.code, c.check_code)
-    first_pass = res["passed"] and c.id not in pr["done"]["labs"]
-    # Only a first pass is evidence. Failed runs are part of working, not evidence of not knowing.
-    changes = bkt.record(pr, c.concept_ids, c.type, True, f"{c.type}:{c.id}", names(db)) if first_pass else []
-    if res["passed"]:
-        bkt.mark(pr, "labs", c.id)
-    return {**res, "changes": changes, "progress": pr}
-
-
-@router.get("/labs/{content_id}/hint")
-def lab_hint(content_id: str, n: int = 0, db: Session = Depends(get_db)):
-    c = db.get(Content, content_id)
-    if c is None or not c.hints:
-        raise HTTPException(404, "No hints for this item.")
-    n = max(0, min(n, len(c.hints) - 1))
-    return {"n": n, "of": len(c.hints), "hint": c.hints[n]}
 
 
 @router.post("/questions/{question_id}/answer")
