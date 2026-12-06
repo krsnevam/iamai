@@ -71,7 +71,9 @@ All optional, read from the environment by the backend (`backend/app/config.py`)
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `FP_DATABASE_URL` | SQLite file in `backend/data/` | SQLAlchemy URL |
+| `FP_DATA_DIR` | `backend/data/` | where the database and model cache live (`/data` in Docker) |
+| `FP_DATABASE_URL` | SQLite file in `FP_DATA_DIR` | SQLAlchemy URL |
+| `FP_CORS_ORIGINS` | none | extra browser origins allowed to call the API directly, comma-separated |
 | `FP_LLM` | `auto` | `claude` or `gemini` picks a provider; `offline` turns both off |
 | `GEMINI_API_KEY` | none | Gemini key; also read from `backend/.env` |
 | `FP_LLM_MAX_CALLS_PER_RUN` | `200` | cap on model calls in one map update |
@@ -84,6 +86,33 @@ All optional, read from the environment by the backend (`backend/app/config.py`)
 | `FP_API_PORT`, `PORT` | `8000`, `3000` | ports used by `run.sh` |
 
 To start again from nothing, stop the app and delete `backend/data/frontier.db*`.
+
+## Deploy
+
+The site has two parts that deploy separately:
+
+| Part | Where | Why |
+|---|---|---|
+| Next.js site (`frontend/`) | **Vercel** | Static pages plus a proxy: the browser calls `/api/*` on the site, and Vercel forwards it to the backend. |
+| FastAPI backend (`backend/`) | **Render** (or any Docker host with a disk) | It keeps a SQLite database that grows with every paper update, runs a weekly background update and loads an embedding model. Vercel functions have no lasting disk and no background jobs. |
+
+**1. Backend on Render.** In Render choose **New → Blueprint** and pick this repository; it reads [render.yaml](render.yaml).
+When it asks for environment variables, paste your key into **`GEMINI_API_KEY`**. That is the only place the key goes.
+The service needs a paid instance for its 1 GB persistent disk at `/data`. Without a disk, every restart starts from an empty
+database and runs the paper update again, spending model calls each time. When it is up, copy its URL, for example
+`https://frontier-path-api.onrender.com`, and check `/api/health`.
+
+**2. Site on Vercel.** Import the repository, set **Root Directory** to `frontend`, and add one environment variable:
+**`FP_API_URL`** = the backend URL from step 1 (no trailing slash). The build stops with a clear message if it is missing.
+Do **not** add the Gemini key to Vercel: the site never uses it.
+
+Other Docker hosts (Railway, Fly.io, a VPS) work the same way: build `backend/Dockerfile` from the repo root, mount a volume
+at `/data`, and set `GEMINI_API_KEY` there.
+
+Keeping the key private and cheap:
+- The key lives only in the backend host's environment. It is never sent to browsers, and the API never says which provider it uses.
+- Visitors never cause model calls (`FP_LLM_LEARNER=0`). Only the weekly paper update does, capped at `FP_LLM_MAX_CALLS_PER_RUN` (200).
+- The first deploy runs one update straight away to fill the map.
 
 ## Tests
 

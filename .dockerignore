@@ -1,0 +1,13 @@
+# Never send secrets, local data or installs into the image.
+**/.env
+**/.env.*
+backend/.venv
+backend/data
+backend/.pytest_cache
+backend/.ruff_cache
+**/__pycache__
+frontend
+.run
+.git
+kits/**/boundary.png
+kits/**/.venv

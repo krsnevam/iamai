@@ -53,6 +53,8 @@ ARXIV_CATEGORIES = ["cs.LG", "cs.CL", "cs.AI"]
 ARXIV_API = "https://export.arxiv.org/api/query"
 INGEST_INTERVAL_HOURS = float(os.environ.get("FP_INGEST_INTERVAL_HOURS", 24 * 7))  # MVP: weekly
 SCHEDULER_ENABLED = os.environ.get("FP_SCHEDULER", "1") == "1"
+# Browser origins allowed to call the API directly. The Next.js site proxies /api/*, so this is rarely needed.
+CORS_ORIGINS = [o.strip() for o in os.environ.get("FP_CORS_ORIGINS", "").split(",") if o.strip()] + ["http://localhost:3000", "http://127.0.0.1:3000"]
 ATTACH_THRESHOLD = float(os.environ.get("FP_ATTACH_THRESHOLD", 0.72))
 CLUSTER_THRESHOLD = float(os.environ.get("FP_CLUSTER_THRESHOLD", 0.80))
 MIN_CLUSTER_SOURCES = 3
