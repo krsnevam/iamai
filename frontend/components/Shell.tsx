@@ -3,12 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { isTranslatedPath, LOCALE_NAMES, LOCALES, localePath, splitLocale } from "@/lib/locales";
-import en from "@/messages/en/common.json";
-import hi from "@/messages/hi/common.json";
-import kn from "@/messages/kn/common.json";
+import { isTranslatedPath, LOCALE_NAMES, localePath, READY, splitLocale } from "@/lib/locales";
+import COMMON from "@/messages/all/common";
 
-const COMMON = { en, hi, kn };
 
 /** The front door has two places to go. Everything else lives behind "Go deeper" and only shows its menu once you are there. */
 const DEEPER = [
@@ -22,13 +19,16 @@ const DEEPER = [
 /** Pages that belong to the deeper half without being in its menu. */
 const ALSO_DEEPER = ["/explore", "/read", "/onboard", "/review"];
 
+/** The list of open work on GitHub: where a visitor who wants to help can start. */
+const HELP = "https://github.com/krsnevam/iamai/blob/main/ROADMAP.md";
+
 const under = (path: string, href: string) => path === href || path.startsWith(href + "/");
 
 export function StaticNav() {
   return (
     <nav className="nav" aria-label="Main">
-      <Link href="/course">{en.nav.course}</Link>
-      <Link href="/explore">{en.nav.deeper}</Link>
+      <Link href="/course">{COMMON.en.nav.course}</Link>
+      <Link href="/explore">{COMMON.en.nav.deeper}</Link>
     </nav>
   );
 }
@@ -59,7 +59,7 @@ export function NavLinks() {
       </nav>
       {isTranslatedPath(path) && (
         <nav className="langs" aria-label={m.nav.language}>
-          {LOCALES.map((l) => (
+          {READY.map((l) => (
             <Link key={l} href={localePath(l, path)} lang={l} hrefLang={l} aria-current={l === locale ? "true" : undefined}>{LOCALE_NAMES[l]}</Link>
           ))}
         </nav>
@@ -81,7 +81,7 @@ function FootBody({ pathname }: { pathname: string }) {
   return (
     <footer className="foot row between" lang={locale}>
       <span>{m.privacy}</span>
-      <span className="row"><Link href="/about">{m.about}</Link><Link href="/explore#your-data">{m.data}</Link><Link href="/review">{m.reviewers}</Link></span>
+      <span className="row"><Link href="/about">{m.about}</Link><Link href="/explore#your-data">{m.data}</Link><Link href="/review">{m.reviewers}</Link><a href={HELP} target="_blank" rel="noreferrer">{m.help} ↗</a></span>
     </footer>
   );
 }

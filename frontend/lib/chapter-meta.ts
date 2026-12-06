@@ -1,11 +1,7 @@
 import type { Metadata } from "next";
-import { isLocale, type Locale } from "./locales";
+import { isLocale } from "./locales";
 import { languageLinks, shareImage } from "./site";
-import en from "@/messages/en/course.json";
-import hi from "@/messages/hi/course.json";
-import kn from "@/messages/kn/course.json";
-
-const COURSE: Record<Locale, typeof en> = { en, hi, kn };
+import COURSE from "@/messages/all/course";
 
 /** The browser-tab title, link-preview text and language links of a chapter in a language. */
 export function chapterMetadata(lang: string, id: string): Metadata {

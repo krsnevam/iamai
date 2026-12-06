@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LOCALES, localePath, type Locale } from "./locales";
+import { localePath, READY as LOCALES, type Locale } from "./locales";
 
 /**
  * The public address of the site, needed for link previews, the sitemap and language links.

@@ -5,11 +5,8 @@ import { ChapterEnd, ChapterSteps, ChapterHeader, Frontier, Glossary, Prose, Sec
 import { Rich, useLocale, useMessages } from "@/lib/i18n";
 import { fill } from "@/lib/locales";
 import { generate, show, train } from "@/lib/ngram";
-import en from "@/messages/en/making-things-up.json";
-import hi from "@/messages/hi/making-things-up.json";
-import kn from "@/messages/kn/making-things-up.json";
+import MESSAGES from "@/messages/all/making-things-up";
 
-const MESSAGES = { en, hi, kn };
 const CHAPTER = "making-things-up";
 
 /** Whether each quiz statement is real, in the order of `spot.claims` in the message files. */

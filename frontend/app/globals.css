@@ -580,9 +580,9 @@ details.more > .prose { padding-bottom: 12px; }
   .topbar-in:has(.langs) .nav { order: 5; flex-basis: 100%; margin: 0 -10px; border-top: 1px solid var(--line); }
 }
 /* Hindi and Kannada letters carry marks above and below the line, so they need more room than Latin text. */
-:lang(hi), :lang(kn) { line-height: 1.75; letter-spacing: 0; }
-:lang(hi) :is(h1, h2, h3), :lang(kn) :is(h1, h2, h3) { line-height: 1.4; letter-spacing: 0; }
-:lang(hi) .btn, :lang(kn) .btn { line-height: 1.5; }
+.tall-script { line-height: 1.75; letter-spacing: 0; }
+.tall-script :is(h1, h2, h3) { line-height: 1.4; letter-spacing: 0; }
+.tall-script .btn { line-height: 1.5; }
 .draft-note { margin-top: -4px; }
 
 /* ---------- chapter 7: a chat with a pretend assistant */

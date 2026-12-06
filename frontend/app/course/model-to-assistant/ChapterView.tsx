@@ -4,11 +4,8 @@ import { useState } from "react";
 import { ChapterEnd, ChapterSteps, ChapterHeader, Frontier, Glossary, Prose, Section, useTries } from "@/components/Chapter";
 import { Rich, useMessages } from "@/lib/i18n";
 import { fill } from "@/lib/locales";
-import en from "@/messages/en/model-to-assistant.json";
-import hi from "@/messages/hi/model-to-assistant.json";
-import kn from "@/messages/kn/model-to-assistant.json";
+import MESSAGES from "@/messages/all/model-to-assistant";
 
-const MESSAGES = { en, hi, kn };
 const CHAPTER = "model-to-assistant";
 
 const TRAITS = ["correct", "honest", "agrees", "confident", "long", "warm"] as const;

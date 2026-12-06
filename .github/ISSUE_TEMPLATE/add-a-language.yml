@@ -1,0 +1,32 @@
+name: Add a language
+description: Start (or join) a translation of the site into your language.
+labels: ["translation", "new language"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Wonderful. You don't have to translate everything: start with the home page, and the site shows English for
+        the rest. Steps are in [CONTRIBUTING.md](https://github.com/krsnevam/iamai/blob/main/CONTRIBUTING.md#add-a-language).
+        Check the [open issues](https://github.com/krsnevam/iamai/issues?q=is%3Aissue+is%3Aopen+label%3A%22new+language%22) first in case someone has started.
+  - type: input
+    id: language
+    attributes:
+      label: Which language?
+      placeholder: "Example: Tamil (தமிழ்)"
+    validations:
+      required: true
+  - type: dropdown
+    id: plan
+    attributes:
+      label: What would you like to do?
+      options:
+        - I'll translate (some or all of it)
+        - I can be the second reader who checks someone else's translation
+        - I'd like this language but can't translate it myself
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else? (optional)
+      description: Which parts you'll start with, dialect or script choices, people who could help.

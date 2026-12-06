@@ -25,7 +25,8 @@
             "text": "Hang up and call him back on the number you already have, or ask for your family’s safe word.",
             "why": "Calling back on a number you know defeats the scam. Urgency and secrecy are the warning signs, whatever the voice sounds like."
           }
-        ]
+        ],
+        "best": 2
       },
       {
         "title": "The video",
@@ -43,7 +44,8 @@
             "text": "Look closely for glitches around the mouth.",
             "why": "Sometimes there are glitches, but good fakes have none. Don’t rely on spotting them."
           }
-        ]
+        ],
+        "best": 1
       },
       {
         "title": "The email",
@@ -61,7 +63,8 @@
             "text": "Reply and ask if it’s real.",
             "why": "The scammer will happily say yes."
           }
-        ]
+        ],
+        "best": 1
       },
       {
         "title": "The reviews",
@@ -79,7 +82,8 @@
             "text": "Ask an AI chatbot whether the reviews are fake.",
             "why": "It can point out patterns, but it can’t reliably tell real from fake either."
           }
-        ]
+        ],
+        "best": 1
       },
       {
         "title": "The photo",
@@ -97,7 +101,8 @@
             "text": "Use an AI detector website.",
             "why": "Detectors are often wrong in both directions. Treat their verdict as a hint at most."
           }
-        ]
+        ],
+        "best": 1
       }
     ],
     "scenes": {

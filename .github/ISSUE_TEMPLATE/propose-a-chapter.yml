@@ -1,0 +1,46 @@
+name: Propose a chapter
+description: AI for your job, class or community. No code needed; someone can build the interactive part.
+labels: ["chapter idea"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you! You know these situations better than we do. Plain words are perfect, in English, Hindi or Kannada.
+  - type: input
+    id: who
+    attributes:
+      label: Who is it for?
+      placeholder: "Example: school teachers, small shop owners, health workers"
+    validations:
+      required: true
+  - type: textarea
+    id: situations
+    attributes:
+      label: 4–6 real situations
+      description: Moments where someone in this job might use an AI assistant. For each, what's a good use, and what can go wrong?
+      placeholder: |
+        1. Marking 40 essays on a Sunday night. Good: asking for feedback ideas on one essay. Risky: letting it give the marks.
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: after
+    attributes:
+      label: What should a reader be able to do afterwards?
+      placeholder: "Example: use AI to plan a lesson in half the time, and know which tasks to never hand over"
+    validations:
+      required: true
+  - type: textarea
+    id: play
+    attributes:
+      label: Any idea for something to play with? (optional)
+      description: The site's chapters each have a small game or simulation. A rough idea is enough.
+  - type: dropdown
+    id: help
+    attributes:
+      label: Would you help further?
+      options:
+        - I can answer questions about the situations
+        - I can also check the chapter once it's written
+        - I'd like to build it myself (I write code)
+        - Just the idea, thanks

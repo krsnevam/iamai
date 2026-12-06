@@ -6,12 +6,9 @@ import { Guesser } from "@/components/Guesser";
 import { Rich, useLocale, useMessages } from "@/lib/i18n";
 import { fill } from "@/lib/locales";
 import { generate, longestCopy, RHYMES, show, train, words } from "@/lib/ngram";
-import en from "@/messages/en/next-word.json";
-import hi from "@/messages/hi/next-word.json";
-import kn from "@/messages/kn/next-word.json";
+import MESSAGES from "@/messages/all/next-word";
 
 const CHAPTER = "next-word";
-const MESSAGES = { en, hi, kn };
 /** The open problems this chapter ends on; what the reader saw of each is in the messages under the same id. */
 const FRONTIER = ["contamination-resistant-eval", "compositional-generalization"] as const;
 

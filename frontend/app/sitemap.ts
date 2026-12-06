@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { CHAPTERS } from "@/lib/course";
-import { LOCALES, localePath } from "@/lib/locales";
+import { localePath, READY as LOCALES } from "@/lib/locales";
 import { SITE_URL } from "@/lib/site";
 
 /** Every page a search engine should know about. Translated pages are listed once per language, linked to each other. */

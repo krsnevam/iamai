@@ -4,11 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { ChapterEnd, ChapterSteps, ChapterHeader, CopyButton, Frontier, Prose, Section, useTries } from "@/components/Chapter";
 import { Rich, useMessages } from "@/lib/i18n";
 import { fill } from "@/lib/locales";
-import en from "@/messages/en/using-ai-well.json";
-import hi from "@/messages/hi/using-ai-well.json";
-import kn from "@/messages/kn/using-ai-well.json";
+import MESSAGES from "@/messages/all/using-ai-well";
 
-const MESSAGES = { en, hi, kn };
 const CHAPTER = "using-ai-well";
 
 // The text of everything below lives in messages/<language>/using-ai-well.json, keyed by these ids or in this order.

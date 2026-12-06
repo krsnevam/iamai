@@ -5,11 +5,8 @@ import { ChapterEnd, ChapterSteps, ChapterHeader, Frontier, Prose, Section, useC
 import { IconMake, IconSkill } from "@/components/Icons";
 import { TypedReply } from "@/components/Typed";
 import { Rich, useMessages } from "@/lib/i18n";
-import en from "@/messages/en/claude-skills.json";
-import hi from "@/messages/hi/claude-skills.json";
-import kn from "@/messages/kn/claude-skills.json";
+import MESSAGES from "@/messages/all/claude-skills";
 
-const MESSAGES = { en, hi, kn };
 const CHAPTER = "claude-skills";
 
 /** Which skill on the shelf each request matches, in the order of `shelf.requests`; null when none does. */

@@ -4,12 +4,9 @@ import { useCallback } from "react";
 import { ChapterEnd, ChapterSteps, ChapterHeader, Frontier, Glossary, Prose, Section, useTries } from "@/components/Chapter";
 import { Playground, type Stats } from "@/components/Playground";
 import { Rich, useMessages } from "@/lib/i18n";
-import en from "@/messages/en/how-a-machine-learns.json";
-import hi from "@/messages/hi/how-a-machine-learns.json";
-import kn from "@/messages/kn/how-a-machine-learns.json";
+import MESSAGES from "@/messages/all/how-a-machine-learns";
 
 const CHAPTER = "how-a-machine-learns";
-const MESSAGES = { en, hi, kn };
 
 /** The open problems this chapter ends on. Each is tied, in the messages, to the moment the learner saw it happen. */
 const FRONTIER = ["ood-robustness", "uncertainty-calibration", "sample-efficiency"] as const;

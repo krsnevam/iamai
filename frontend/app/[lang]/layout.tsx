@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LocaleProvider } from "@/lib/i18n";
-import { isLocale, TRANSLATED, type Locale } from "@/lib/locales";
+import { isLocale, LANGUAGES, TRANSLATED } from "@/lib/locales";
 import { shareImage } from "@/lib/site";
-import hi from "@/messages/hi/home.json";
-import kn from "@/messages/kn/home.json";
+import HOME from "@/messages/all/home";
 
-const HOME = { hi, kn } as Record<Locale, typeof hi>;
 
-/** The front door and the course in Hindi (/hi) and Kannada (/kn). English lives at the plain addresses. */
+/** The front door and the course in each language of messages/languages.json (/hi, /kn, …). English lives at the plain addresses. */
 export function generateStaticParams() {
   return TRANSLATED.map((lang) => ({ lang }));
 }
@@ -28,7 +26,7 @@ export default async function Layout({ children, params }: LayoutProps<"/[lang]"
   if (!isLocale(lang) || lang === "en") notFound();
   return (
     <LocaleProvider locale={lang}>
-      <div lang={lang}>{children}</div>
+      <div lang={lang} className={LANGUAGES[lang].tall ? "tall-script" : undefined}>{children}</div>
     </LocaleProvider>
   );
 }
