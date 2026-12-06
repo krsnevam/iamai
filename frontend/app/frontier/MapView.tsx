@@ -18,6 +18,7 @@ export function MapView() {
   const started = progress.profile.placed || progress.evidence.length > 0;
   const { data, error, loading, reload } = useApi<MapData>(ready ? "/frontier/map" : null, { progress });
   const [only, setOnly] = useState<"all" | "ready" | "close">("all");
+  const [pick, setPick] = useState<string | null>(null);
 
   if ((loading || !ready) && !data) return <Loading label="Loading the open problems" />;
   if (error && !data) return <ErrorNote error={error} retry={reload} />;
@@ -40,16 +41,13 @@ export function MapView() {
         </p>
       </header>
 
-      <section className="card stack tight" aria-labelledby="legend">
-        <h2 id="legend" className="label">How sure we are</h2>
-        <dl className="kv">
-          {Object.entries(LABEL_TEXT).map(([k, v]) => (
-            <div key={k} style={{ display: "contents" }}>
-              <dt><EpistemicBadge label={k} /></dt><dd>{v.help}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+      {/* The legend is the key to the map's colours, so it sits right above it. */}
+      <div className="bubble-legend small" aria-label="How sure we are">
+        {Object.entries(LABEL_TEXT).map(([k, v]) => (
+          <span key={k} title={v.help}><i className={`dot ${k}`} aria-hidden="true" /> {v.text}</span>
+        ))}
+        <span className="muted">· bigger = more quotes from papers</span>
+      </div>
 
       {started ? (
         <div className="row" role="group" aria-label="Filter by readiness">
@@ -65,35 +63,47 @@ export function MapView() {
         </p>
       )}
 
-      {data.groups.map((g) => {
-        const visible = g.problems.filter(show);
-        return (
-          <section key={g.key} className="section" aria-labelledby={`g-${g.key}`}>
-            <h2 id={`g-${g.key}`}>{g.label} <span className="muted small num">{visible.length}</span></h2>
-            {visible.length === 0 ? (
-              <p className="small muted">Nothing here matches that filter yet.</p>
-            ) : (
-              <div className="grid2 reveal">
-                {visible.map((p) => (
-                  <Link key={p.id} href={`/frontier/${p.id}`} className="card stack tight">
-                    <span className="tiny muted" style={{ textTransform: "capitalize" }}>{p.area}</span>
-                    <h3>{p.name}</h3>
-                    <p className="small muted">{p.definition}</p>
-                    <span className="row" style={{ marginTop: 4 }}>
-                      <Badge>{p.status_label}</Badge>
-                      <EpistemicBadge label={p.label} />
-                      {started && p.readiness && <ReadinessBadge state={p.readiness.state} label={p.readiness.label} />}
-                      <span className="tiny muted num">
-                        {p.evidence ? `${p.evidence} quote${p.evidence === 1 ? "" : "s"} from papers` : "No papers yet"}
-                      </span>
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            )}
-          </section>
-        );
-      })}
+      <p className="small muted">Tap a bubble to see the problem.</p>
+      {data.groups.map((g) => (
+        <section key={g.key} className="section" aria-labelledby={`g-${g.key}`}>
+          <h2 id={`g-${g.key}`}>{g.label} <span className="muted small num">{g.problems.filter(show).length}</span></h2>
+          <div className="bubbles" role="group" aria-label={g.label}>
+            {g.problems.map((p, i) => {
+              const size = 44 + Math.sqrt(p.evidence ?? 0) * 14;
+              return (
+                <button key={p.id} className={`bubble ${p.label}${show(p) ? "" : " dim"}${pick === p.id ? " on" : ""}`}
+                        style={{ animationDelay: `${i * 40}ms` }} aria-pressed={pick === p.id} onClick={() => setPick(pick === p.id ? null : p.id)}>
+                  <span className="ball num" style={{ width: size, height: size }} aria-hidden="true">{p.evidence || "?"}</span>
+                  <span className="tiny">{p.name}</span>
+                </button>
+              );
+            })}
+          </div>
+          {g.problems.filter((p) => p.id === pick).map((p) => (
+            <Link key={p.id} href={`/frontier/${p.id}`} className="card stack tight bubble-detail">
+              <span className="tiny muted" style={{ textTransform: "capitalize" }}>{p.area}</span>
+              <h3>{p.name}</h3>
+              <p className="small muted">{p.definition}</p>
+              <span className="row" style={{ marginTop: 4 }}>
+                <Badge>{p.status_label}</Badge>
+                <EpistemicBadge label={p.label} />
+                {started && p.readiness && <ReadinessBadge state={p.readiness.state} label={p.readiness.label} />}
+                <span className="tiny muted num">{p.evidence ? `${p.evidence} quote${p.evidence === 1 ? "" : "s"} from papers` : "No papers yet"}</span>
+              </span>
+              <span className="small">Open the problem →</span>
+            </Link>
+          ))}
+        </section>
+      ))}
+
+      <details className="more">
+        <summary>See all {t.problems} as a list</summary>
+        <ul className="stack tight" style={{ listStyle: "none", padding: 0 }}>
+          {data.groups.flatMap((g) => g.problems).filter(show).map((p) => (
+            <li key={p.id}><Link href={`/frontier/${p.id}`}>{p.name}</Link> <span className="tiny muted">· {p.evidence ? `${p.evidence} quotes` : "no papers yet"}</span></li>
+          ))}
+        </ul>
+      </details>
     </div>
   );
 }

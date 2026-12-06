@@ -69,6 +69,7 @@ export function ExploreView() {
             return (
               <li key={st.title}>
                 <span className={`dot ${state}`} aria-hidden="true">{state === "done" ? "✓" : i + 1}</span>
+                <StageArt i={i} />
                 <h3><Link href={st.href}>{st.title}</Link>{state === "now" && <span className="sr-only"> (you are here)</span>}{state === "done" && <span className="sr-only"> (done)</span>}</h3>
                 <p>{st.text}</p>
               </li>
@@ -89,18 +90,38 @@ export function ExploreView() {
         )}
       </section>
 
-      <section className="grid2" aria-label="How this part works">
-        <div className="card stack tight">
-          <h3>Progress means you can do it</h3>
-          <p className="small muted">Watching doesn’t count. Your progress only moves when you answer correctly, explain an idea in your own words, or catch the AI failing.</p>
+      <details className="more">
+        <summary>How this part works</summary>
+        <div className="grid2">
+          <div className="card stack tight">
+            <h3>Progress means you can do it</h3>
+            <p className="small muted">Watching doesn’t count. Your progress only moves when you answer correctly, explain an idea in your own words, or catch the AI failing.</p>
+          </div>
+          <div className="card stack tight">
+            <h3>Every claim has a source</h3>
+            <p className="small muted">The list of open problems quotes the exact sentence in each paper, and says how sure we are, so you can check it yourself.</p>
+          </div>
         </div>
-        <div className="card stack tight">
-          <h3>Every claim has a source</h3>
-          <p className="small muted">The list of open problems quotes the exact sentence in each paper, and says how sure we are, so you can check it yourself.</p>
-        </div>
-      </section>
+      </details>
 
       <YourData count={s} ready={ready} />
     </div>
   );
+}
+
+/** A small moving picture for each stage, so the journey reads at a glance. */
+function StageArt({ i }: { i: number }) {
+  const art = [
+    // Run real code: a terminal with lines appearing and a blinking cursor
+    <><rect x="4" y="6" width="72" height="44" rx="6" className="frame" /><path d="M12 18 l6 5 -6 5" className="ink" /><rect x="24" y="21" width="30" height="4" rx="2" className="type t1" /><rect x="12" y="33" width="40" height="4" rx="2" className="type t2" /><rect x="56" y="33" width="5" height="6" className="cursor" /></>,
+    // Prove you know it: an answer box that gets ticked
+    <><rect x="10" y="10" width="36" height="36" rx="8" className="frame" /><path d="M18 28 l7 7 14 -16" className="tick-draw" /><rect x="52" y="18" width="22" height="4" rx="2" className="soft" /><rect x="52" y="30" width="16" height="4" rx="2" className="soft" /></>,
+    // Break the AI: a speech bubble that shakes, with a red flag
+    <><path d="M8 10 h52 a6 6 0 0 1 6 6 v18 a6 6 0 0 1 -6 6 h-34 l-10 8 v-8 h-8 a6 6 0 0 1 -6 -6 v-18 a6 6 0 0 1 6 -6z" className="frame shake" /><text x="34" y="31" textAnchor="middle" className="ink-text">?!</text><path d="M66 8 v20 M66 8 h10 l-3 4 3 4 h-10" className="flag" /></>,
+    // Open problems: a page scanned by a magnifier
+    <><rect x="10" y="4" width="40" height="48" rx="4" className="frame" /><rect x="16" y="14" width="26" height="3" rx="1.5" className="soft" /><rect x="16" y="22" width="28" height="3" rx="1.5" className="hl" /><rect x="16" y="30" width="22" height="3" rx="1.5" className="soft" /><g className="scan"><circle cx="50" cy="30" r="10" className="lens" /><path d="M57 37 l9 9" className="ink" /></g></>,
+    // Your first project: a flag on a hill, with a path climbing to it
+    <><path d="M2 50 Q 30 20 58 26 T 78 50" className="frame" /><path d="M8 48 Q 30 24 56 26" className="path-draw" /><path d="M56 26 v-20 h14 l-4 5 4 5 h-14" className="flag rise" /></>,
+  ][i];
+  return <svg viewBox="0 0 80 56" className="stage-art" aria-hidden="true">{art}</svg>;
 }

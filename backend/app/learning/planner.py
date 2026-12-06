@@ -87,7 +87,7 @@ def path(db: Session, progress: dict) -> dict:
             if fresh:
                 act, label = "explanation", f"Lesson {mod['order']}: {mod['title']}"
             nxt = dict(type=act, href=f"/learn/{c.module_id}#{act}", module_id=c.module_id, concept_id=c.id, title=label,
-                       reason=("A short read, then a few quick questions to check it stuck." if fresh else
+                       reason=("Play with it first, then a few quick questions to check it stuck." if fresh else
                                f"Next up: {c.name}. You know what comes before it, so it should click."))
     if nxt is None:
         todo = [n for n in nuance if not n["passed"]]

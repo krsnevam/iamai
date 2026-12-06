@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Thumb } from "@/components/lessons/Thumbs";
 import { useApi } from "@/lib/api";
 import { useProgress } from "@/lib/learner";
 import { Badge, ErrorNote, Loading, Meter } from "@/components/ui";
@@ -25,7 +26,7 @@ export function NuanceList() {
         {data?.nuance.map((n, i) => (
           <article key={n.id} className="card stack hover">
             <div className="row between">
-              <h2>{i + 1}. {n.title}</h2>
+              <span className="row"><Thumb id={n.id} kind="lab" /><h2>{i + 1}. {n.title}</h2></span>
               {n.passed ? <Badge tone="ok">Done</Badge> : n.ready ? <Badge tone="info">Ready for you</Badge> : <Badge>Basics first</Badge>}
             </div>
             <ul className="concepts">

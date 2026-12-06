@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Thumb } from "@/components/lessons/Thumbs";
 import { useApi } from "@/lib/api";
 import { useProgress } from "@/lib/learner";
 import type { ConceptLite } from "@/lib/types";
@@ -18,7 +19,7 @@ export type PathData = {
 };
 
 const NEXT_VERB: Record<string, string> = {
-  review: "Do a quick refresher", explanation: "Start reading",
+  review: "Do a quick refresher", explanation: "Start the lesson",
   check: "Check what you know", nuance: "Open the lab", frontier: "Find a problem to work on",
 };
 
@@ -66,6 +67,7 @@ export function LearnView() {
           {data.modules.map((m) => (
             <li key={m.id}>
               <div className="row between top">
+                <Thumb id={m.id} />
                 <div className="grow stack tight">
                   <div className="row">
                     <h3><Link href={`/learn/${m.id}`}>{m.order}. {m.title}</Link></h3>

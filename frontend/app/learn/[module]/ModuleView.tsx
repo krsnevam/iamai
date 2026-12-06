@@ -8,6 +8,7 @@ import type { Change, Grade } from "@/lib/types";
 import { Celebrate, Changes, ErrorNote, Loading, Md, Meter, Rubric } from "@/components/ui";
 import { PracticeCard } from "@/components/PracticeCard";
 import { TutorPanel } from "@/components/TutorPanel";
+import { hasSim, LessonSim } from "@/components/lessons/LessonSim";
 
 type Q = { id: string; kind: "mcq" | "explain"; prompt: string; options: string[] | null; concepts: string[] };
 type ModuleData = {
@@ -19,7 +20,7 @@ type ModuleData = {
 type AnswerResult = { correct: boolean; feedback: { why?: string; hint?: string } & Partial<Grade>; changes: Change[]; counted: boolean; note: string; progress?: Progress };
 
 const TABS = [
-  { key: "explanation", label: "Read" },
+  { key: "explanation", label: "Play and read" },
   { key: "check", label: "Check yourself" },
 ] as const;
 type Tab = (typeof TABS)[number]["key"];
@@ -78,7 +79,14 @@ export function ModuleView({ moduleId }: { moduleId: string }) {
           <div role="tabpanel" key={tab} id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="stack tabpanel" style={{ paddingTop: 8 }}>
             {tab === "explanation" && (
               <>
-                <Md>{data.explanation}</Md>
+                {/* Play first; the full explanation is one tap away. */}
+                <LessonSim id={data.id} />
+                {hasSim(data.id) ? (
+                  <details className="more">
+                    <summary>Read the explanation</summary>
+                    <div className="prose"><Md>{data.explanation}</Md></div>
+                  </details>
+                ) : <Md>{data.explanation}</Md>}
                 <PracticeCard moduleId={data.id} />
                 <div><button className="btn" onClick={() => go("check")}>Check what you know</button></div>
               </>
