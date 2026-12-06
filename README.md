@@ -89,30 +89,40 @@ To start again from nothing, stop the app and delete `backend/data/frontier.db*`
 
 ## Deploy
 
-The site has two parts that deploy separately:
+### On Vercel (one project)
 
-| Part | Where | Why |
+[vercel.json](vercel.json) deploys the repo as one Vercel project with two services on one domain:
+
+| Service | Folder | Public path |
 |---|---|---|
-| Next.js site (`frontend/`) | **Vercel** | Static pages plus a proxy: the browser calls `/api/*` on the site, and Vercel forwards it to the backend. |
-| FastAPI backend (`backend/`) | **Render** (or any Docker host with a disk) | It keeps a SQLite database that grows with every paper update, runs a weekly background update and loads an embedding model. Vercel functions have no lasting disk and no background jobs. |
+| `web` | `frontend/` (Next.js) | `/` |
+| `api` | `backend/` (FastAPI, `app.main:app`) | `/api/*`, passed through unchanged |
 
-**1. Backend on Render.** In Render choose **New → Blueprint** and pick this repository; it reads [render.yaml](render.yaml).
-When it asks for environment variables, paste your key into **`GEMINI_API_KEY`**. That is the only place the key goes.
-The service needs a paid instance for its 1 GB persistent disk at `/data`. Without a disk, every restart starts from an empty
-database and runs the paper update again, spending model calls each time. When it is up, copy its URL, for example
-`https://frontier-path-api.onrender.com`, and check `/api/health`.
+In Vercel, import the repository with **Root Directory `./`** (the repo root, where `vercel.json` is). You don't need to set any
+environment variables. Keep **Include files outside the root directory** switched on: the site's build packages the starter kits from `kits/`.
 
-**2. Site on Vercel.** Import the repository, set **Root Directory** to `frontend`, and add one environment variable:
-**`FP_API_URL`** = the backend URL from step 1 (no trailing slash). The build stops with a clear message if it is missing.
-Do **not** add the Gemini key to Vercel: the site never uses it.
+How the backend works there:
+- **Data:** Vercel functions keep nothing between requests, so the backend starts each time from a database snapshot committed at
+  [backend/snapshot/frontier.db](backend/snapshot/frontier.db). Anything written while it runs, such as reviewer actions, is temporary.
+- **Weekly update:** this runs in GitHub Actions, not on Vercel ([.github/workflows/update-map.yml](.github/workflows/update-map.yml)).
+  Every Monday it starts from the snapshot, fetches new papers, runs the capped extraction and commits the new snapshot. That commit
+  makes Vercel redeploy with the updated map. You can also start it by hand from the repository's **Actions** tab.
 
-Other Docker hosts (Railway, Fly.io, a VPS) work the same way: build `backend/Dockerfile` from the repo root, mount a volume
-at `/data`, and set `GEMINI_API_KEY` there.
+**Where the Gemini key goes:** GitHub → the repository → **Settings → Secrets and variables → Actions → New repository secret**,
+named **`GEMINI_API_KEY`**. Only the weekly update uses it, capped at 200 model calls. Don't add it to Vercel: the website and API never
+call the model for visitors. Without the secret, the update still runs using the offline extractor.
 
-Keeping the key private and cheap:
-- The key lives only in the backend host's environment. It is never sent to browsers, and the API never says which provider it uses.
-- Visitors never cause model calls (`FP_LLM_LEARNER=0`). Only the weekly paper update does, capped at `FP_LLM_MAX_CALLS_PER_RUN` (200).
-- The first deploy runs one update straight away to fill the map.
+### Elsewhere (Docker)
+
+[backend/Dockerfile](backend/Dockerfile) runs the backend as a long-lived server. Build it from the repo root and mount a disk at `/data`.
+In this mode the backend runs the weekly update itself, so set `GEMINI_API_KEY` in that host's environment.
+[render.yaml](render.yaml) sets this up on Render. Put the site on Vercel with `FP_API_URL` set to the backend's URL; when `FP_API_URL`
+is set, the site proxies `/api/*` to it.
+
+Keeping the key private and cheap, in both setups:
+- The key is never sent to browsers, and the API never says which model provider it uses.
+- Visitors never cause model calls (`FP_LLM_LEARNER=0`). Only the weekly update does, capped at `FP_LLM_MAX_CALLS_PER_RUN` (200).
+- A fresh install starts from the snapshot, so it doesn't need to spend model calls just to fill the map.
 
 ## Tests
 
