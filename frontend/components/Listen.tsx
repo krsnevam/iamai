@@ -3,76 +3,160 @@
 /**
  * Reads a part of the page aloud with the device's own voice (the browser's speech synthesis).
  * Nothing is sent anywhere and it costs nothing; how good it sounds depends on the visitor's device.
+ *
+ * Browsers differ a lot here, so this is defensive:
+ * - it picks a voice for the page's language itself, and says so plainly when the device has none
+ *   (otherwise a phone without a Kannada voice reads nothing, or reads Kannada with an English voice);
+ * - it speaks one short sentence at a time (Chrome stops part-way through long passages);
+ * - it keeps hold of the sentence being spoken (Chrome can otherwise lose it and never move on);
+ * - "Pause" stops and remembers the sentence, "Carry on" starts that sentence again
+ *   (the browser's own pause and resume do not work on Android).
  */
 import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 
-const none = () => () => {};
 const READABLE = "h2, h3, p, li, dt, dd, blockquote";
 const SKIP = "button, figure, canvas, nav, details, textarea, pre, .kicker, .label, .tiny, [aria-hidden='true'], .sr-only, [data-noread]";
+const LANG: Record<string, string> = { en: "en-GB", hi: "hi-IN", kn: "kn-IN" };
+const LONGEST = 180;
 
-/** The text of a container, sentence by sentence, leaving out controls and widgets. */
+/** Split long text into pieces a browser will speak in one go: at sentence ends, then at commas or semicolons. */
+function pieces(text: string): string[] {
+  const out: string[] = [];
+  for (const s of text.match(/[^.!?।॥]+[.!?।॥…]+["”’)]*|[^.!?।॥]+$/g) ?? [text]) {
+    let rest = s.trim();
+    while (rest.length > LONGEST) {
+      const cut = Math.max(rest.lastIndexOf(", ", LONGEST), rest.lastIndexOf("; ", LONGEST), rest.lastIndexOf(": ", LONGEST));
+      const at = cut > 40 ? cut + 1 : rest.lastIndexOf(" ", LONGEST) > 40 ? rest.lastIndexOf(" ", LONGEST) : LONGEST;
+      out.push(rest.slice(0, at).trim());
+      rest = rest.slice(at).trim();
+    }
+    if (rest) out.push(rest);
+  }
+  return out;
+}
+
+/** The text of a container, a short piece at a time, leaving out controls and widgets. */
 function sentences(root: HTMLElement): string[] {
   const parts: string[] = [];
   root.querySelectorAll<HTMLElement>(READABLE).forEach((el) => {
     if (el.closest(SKIP) || el.parentElement?.closest(READABLE)) return;
     const text = (el.innerText || "").replace(/\s+/g, " ").trim();
-    if (text) parts.push(/[.!?:…”"]$/.test(text) ? text : `${text}.`);
+    if (text) parts.push(/[.!?:…”"।]$/.test(text) ? text : `${text}.`);
   });
-  // Short pieces, one at a time: some browsers stop speaking part-way through a long passage.
-  return parts.flatMap((t) => t.match(/[^.!?]+[.!?…]+["”’)]*|[^.!?]+$/g) ?? [t]).map((t) => t.trim()).filter(Boolean);
+  return parts.flatMap(pieces).filter((t) => /[\p{L}\p{N}]/u.test(t));
 }
 
-type Words = { pause: string; resume: string; stop: string };
+/** The best voice on this device for a language, or null if it has none. */
+function voiceFor(lang: string): SpeechSynthesisVoice | null {
+  const voices = window.speechSynthesis.getVoices();
+  const norm = (s: string) => s.replace("_", "-").toLowerCase();
+  const want = norm(lang);
+  const base = want.split("-")[0];
+  const exact = voices.filter((v) => norm(v.lang) === want);
+  const near = voices.filter((v) => norm(v.lang).split("-")[0] === base);
+  const pick = (list: SpeechSynthesisVoice[]) => list.find((v) => v.localService) ?? list[0];
+  return pick(exact) ?? pick(near) ?? null;
+}
+
+// Voices arrive late in some browsers (Chrome loads them after the page), so components re-render when they do.
+function subscribeVoices(cb: () => void) {
+  const synth = window.speechSynthesis;
+  synth.addEventListener?.("voiceschanged", cb);
+  return () => synth.removeEventListener?.("voiceschanged", cb);
+}
+const voiceCount = () => ("speechSynthesis" in window ? window.speechSynthesis.getVoices().length : -1);
+const noVoiceCount = () => -1;
+
+type Words = { pause: string; resume: string; stop: string; noVoice: string };
 
 export function Listen({ target, label, words }: { target: RefObject<HTMLElement | null>; label: string; words: Words }) {
-  const supported = useSyncExternalStore(none, () => "speechSynthesis" in window, () => false);
+  const voices = useSyncExternalStore(subscribeVoices, voiceCount, noVoiceCount);
   const [state, setState] = useState<"idle" | "playing" | "paused">("idle");
+  const [missing, setMissing] = useState(false);
   const run = useRef(0);
+  const at = useRef(0);
+  const queue = useRef<string[]>([]);
+  const speaking = useRef<SpeechSynthesisUtterance | null>(null);
 
   useEffect(() => () => {
     run.current += 1;
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   }, []);
 
-  if (!supported) return null;
+  if (voices < 0) return null; // no speech on this browser at all
+
+  const langOf = () => {
+    const code = target.current?.closest("[lang]")?.getAttribute("lang") || "en";
+    return LANG[code] ?? code;
+  };
+
+  function speakFrom(i: number) {
+    const synth = window.speechSynthesis;
+    const lang = langOf();
+    const voice = voiceFor(lang);
+    // A page in Hindi or Kannada read by an English voice is gibberish: say what to do instead.
+    if (!voice && !lang.startsWith("en") && synth.getVoices().length > 0) {
+      setMissing(true);
+      setState("idle");
+      return;
+    }
+    const mine = ++run.current;
+    synth.cancel();
+    synth.resume(); // Chrome can be left paused, which silently holds back everything after
+    const next = (k: number) => {
+      if (mine !== run.current) return;
+      at.current = k;
+      if (k >= queue.current.length) {
+        speaking.current = null;
+        at.current = 0;
+        return setState("idle");
+      }
+      const u = new SpeechSynthesisUtterance(queue.current[k]);
+      u.lang = lang;
+      if (voice) u.voice = voice;
+      u.onend = () => next(k + 1);
+      u.onerror = (e) => {
+        if (mine !== run.current || e.error === "interrupted" || e.error === "canceled") return;
+        if (e.error === "language-unavailable" || e.error === "voice-unavailable") setMissing(true);
+        setState("idle");
+      };
+      speaking.current = u;
+      synth.speak(u);
+    };
+    setState("playing");
+    // Chrome sometimes drops speech asked for in the same moment as a cancel; a short wait avoids it.
+    setTimeout(() => next(i), 60);
+  }
 
   function play() {
     const root = target.current;
     if (!root) return;
-    const queue = sentences(root);
-    if (!queue.length) return;
-    const synth = window.speechSynthesis;
-    synth.cancel();
-    const mine = ++run.current;
-    // Speak in the language of the text: a translated chapter sits inside an element marked with its language.
-    const code = root.closest("[lang]")?.getAttribute("lang") || "en";
-    const lang = { hi: "hi-IN", kn: "kn-IN", en: "en" }[code] ?? code;
-    const next = (i: number) => {
-      if (mine !== run.current) return;
-      if (i >= queue.length) return setState("idle");
-      const u = new SpeechSynthesisUtterance(queue[i]);
-      u.lang = lang;
-      u.rate = 1;
-      u.onend = () => next(i + 1);
-      u.onerror = () => mine === run.current && setState("idle");
-      synth.speak(u);
-    };
-    setState("playing");
-    next(0);
+    queue.current = sentences(root);
+    if (!queue.current.length) return;
+    setMissing(false);
+    speakFrom(0);
+  }
+
+  function pause() {
+    run.current += 1;
+    window.speechSynthesis.cancel();
+    setState("paused");
   }
 
   function stop() {
     run.current += 1;
     window.speechSynthesis.cancel();
+    at.current = 0;
     setState("idle");
   }
 
   return (
     <span className="row listen" style={{ gap: 4 }}>
       {state === "idle" && <button className="btn secondary sm" onClick={play}><span aria-hidden="true">▶ </span>{label}</button>}
-      {state === "playing" && <button className="btn secondary sm" onClick={() => { window.speechSynthesis.pause(); setState("paused"); }}>{words.pause}</button>}
-      {state === "paused" && <button className="btn secondary sm" onClick={() => { window.speechSynthesis.resume(); setState("playing"); }}>{words.resume}</button>}
+      {state === "playing" && <button className="btn secondary sm" onClick={pause}>{words.pause}</button>}
+      {state === "paused" && <button className="btn secondary sm" onClick={() => speakFrom(at.current)}>{words.resume}</button>}
       {state !== "idle" && <button className="btn quiet sm" onClick={stop}>{words.stop}</button>}
+      {missing && <span className="small muted" role="status">{words.noVoice}</span>}
     </span>
   );
 }

@@ -40,7 +40,8 @@
   "listen": {
     "pause": "Pause",
     "resume": "Carry on",
-    "stop": "Stop"
+    "stop": "Stop",
+    "noVoice": "This device has no voice for this language yet. To add one: on Android, Settings › Text-to-speech; on iPhone, Settings › Accessibility › Spoken Content › Voices."
   },
   "glossary": {
     "title": "Words you now know"
