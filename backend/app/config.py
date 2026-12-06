@@ -1,5 +1,6 @@
 """Runtime configuration. Everything is overridable through environment variables."""
 import os
+import shutil
 from pathlib import Path
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
@@ -20,8 +21,16 @@ def _load_env_file(path: Path) -> None:
 
 
 _load_env_file(BACKEND_DIR / ".env")
-DATA_DIR = Path(os.environ.get("FP_DATA_DIR", BACKEND_DIR / "data"))
+# On Vercel the backend runs as serverless functions: only /tmp is writable and nothing lasts between cold starts.
+ON_VERCEL = bool(os.environ.get("VERCEL"))
+DATA_DIR = Path(os.environ.get("FP_DATA_DIR", "/tmp/fp-data" if ON_VERCEL else BACKEND_DIR / "data"))
 DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+# A copy of the database committed to the repo, refreshed weekly by .github/workflows/update-map.yml.
+# A fresh install (or a Vercel cold start) starts from it, so the map is filled without spending any model calls.
+SNAPSHOT = BACKEND_DIR / "snapshot" / "frontier.db"
+if SNAPSHOT.is_file() and not (DATA_DIR / "frontier.db").exists() and not os.environ.get("FP_DATABASE_URL"):
+    shutil.copyfile(SNAPSHOT, DATA_DIR / "frontier.db")
 
 # The design doc proposes Postgres + pgvector. SQLite is the zero-setup local default;
 # set FP_DATABASE_URL to a Postgres URL to switch (models use portable column types).
@@ -52,7 +61,7 @@ PRIOR_MASTERY = 0.1
 ARXIV_CATEGORIES = ["cs.LG", "cs.CL", "cs.AI"]
 ARXIV_API = "https://export.arxiv.org/api/query"
 INGEST_INTERVAL_HOURS = float(os.environ.get("FP_INGEST_INTERVAL_HOURS", 24 * 7))  # MVP: weekly
-SCHEDULER_ENABLED = os.environ.get("FP_SCHEDULER", "1") == "1"
+SCHEDULER_ENABLED = os.environ.get("FP_SCHEDULER", "0" if ON_VERCEL else "1") == "1"  # never on Vercel: updates run in GitHub Actions
 # Browser origins allowed to call the API directly. The Next.js site proxies /api/*, so this is rarely needed.
 CORS_ORIGINS = [o.strip() for o in os.environ.get("FP_CORS_ORIGINS", "").split(",") if o.strip()] + ["http://localhost:3000", "http://127.0.0.1:3000"]
 ATTACH_THRESHOLD = float(os.environ.get("FP_ATTACH_THRESHOLD", 0.72))

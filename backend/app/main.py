@@ -9,7 +9,7 @@ from sqlalchemy import inspect, text
 from . import config, models  # noqa: F401  (models registers tables)
 from .db import Base, SessionLocal, engine
 from .frontier import pipeline
-from .routers import bridge, frontier, kits, learning, review
+from .routers import bridge, frontier, learning, review
 from .seed.loader import seed
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -45,7 +45,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Frontier Path", version="0.1.0", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=config.CORS_ORIGINS,
                    allow_methods=["*"], allow_headers=["*"])
-for r in (learning.router, frontier.router, bridge.router, review.router, kits.router):
+for r in (learning.router, frontier.router, bridge.router, review.router):
     app.include_router(r)
 
 

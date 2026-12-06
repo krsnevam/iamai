@@ -6,10 +6,10 @@ import { useApi } from "@/lib/api";
 import { ErrorNote, Loading, Md } from "@/components/ui";
 import type { Kit } from "../KitsView";
 
-type FullKit = Kit & { readme: string; sources: { name: string; text: string }[] };
+type FullKit = Kit & { zip: string; readme: string; sources: { name: string; text: string }[] };
 
 export function KitView({ kitId }: { kitId: string }) {
-  const { data: kit, error, loading, reload } = useApi<FullKit>(`/kits/${kitId}`);
+  const { data: kit, error, loading, reload } = useApi<FullKit>(`/kit-files/${encodeURIComponent(kitId)}.json`);
   const [file, setFile] = useState(0);
 
   if (loading && !kit) return <Loading label="Loading the starter kit" />;
@@ -27,9 +27,9 @@ export function KitView({ kitId }: { kitId: string }) {
         <h1>{kit.title}</h1>
         <p className="lede">{kit.summary}</p>
         <div className="row">
-          <a className="btn" href={`/api/kits/${kit.id}/download`} download>Download the kit (.zip)</a>
+          <a className="btn" href={kit.zip} download>Download the kit (.zip)</a>
           {kit.files.includes("network.ipynb") && (
-            <a className="btn secondary" href={`/api/kits/${kit.id}/files/network.ipynb`} download>Notebook for Colab (.ipynb)</a>
+            <a className="btn secondary" href={`/kit-files/${kit.id}/network.ipynb`} download>Notebook for Colab (.ipynb)</a>
           )}
           {kit.chapter && <Link className="btn quiet" href={`/course/${kit.chapter}`}>Back to the chapter</Link>}
         </div>

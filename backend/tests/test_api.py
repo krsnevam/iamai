@@ -122,17 +122,3 @@ def test_learners_never_spend_the_model_key(client, monkeypatch):
     assert llm.chat("s", [{"role": "user", "content": "x"}]) is None   # the cap holds
     llm.start_budget(0)
 
-
-def test_starter_kits_are_listed_and_downloadable(client):
-    import io
-    import zipfile
-    data = client.get("/api/kits").json()
-    kit = next(k for k in data["kits"] if k["id"] == "network-from-scratch")
-    assert kit["number"] == 1 and all(p["number"] != 1 for p in data["planned"])
-    full = client.get("/api/kits/network-from-scratch").json()
-    assert "python network.py" in full["readme"] and any(s["name"] == "network.py" for s in full["sources"])
-    z = zipfile.ZipFile(io.BytesIO(client.get("/api/kits/network-from-scratch/download").content))
-    assert sorted(n.split("/", 1)[1] for n in z.namelist()) == sorted(kit["files"])
-    assert client.get("/api/kits/network-from-scratch/files/network.ipynb").status_code == 200
-    assert client.get("/api/kits/network-from-scratch/files/..%2Fkit.json").status_code == 404
-    assert client.get("/api/kits/nope").status_code == 404

@@ -1,4 +1,4 @@
-# Frontier Path backend (FastAPI). Build from the repo root, because the starter kits live in kits/:
+# Frontier Path backend (FastAPI). Build from the repo root:
 #   docker build -f backend/Dockerfile -t frontier-path-api .
 #   docker run -p 8000:8000 -v fp-data:/data -e GEMINI_API_KEY=... frontier-path-api
 FROM python:3.12-slim
@@ -11,10 +11,10 @@ COPY backend/pyproject.toml backend/uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 
 COPY backend/app ./app
-COPY kits /srv/kits
+COPY backend/snapshot ./snapshot
 
-# The database, the embedding model cache and fetched papers live here. Mount a persistent disk at /data,
-# or every restart starts from scratch and re-runs the paper update (spending model calls again).
+# The database and the embedding model cache live here. Mount a persistent disk at /data to keep them.
+# Without one, each start begins again from backend/snapshot/.
 ENV FP_DATA_DIR=/data
 RUN mkdir -p /data
 VOLUME ["/data"]

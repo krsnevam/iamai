@@ -1,0 +1,50 @@
+# Weekly Frontier Engine update. This is the only place the Gemini key is used.
+# Add it in GitHub: Settings > Secrets and variables > Actions > New repository secret > GEMINI_API_KEY.
+# The run commits the refreshed backend/snapshot/frontier.db, which makes Vercel redeploy with the new map.
+name: Update the open-problems map
+
+on:
+  schedule:
+    - cron: "0 3 * * 1"   # Mondays 03:00 UTC
+  workflow_dispatch: {}    # or run it by hand from the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-map
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      FP_LLM_MAX_CALLS_PER_RUN: "200"
+      FP_SCHEDULER: "0"
+      FP_DATA_DIR: /tmp/fp-data
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Cache the embedding model
+        uses: actions/cache@v4
+        with:
+          path: /tmp/fp-data/models
+          key: fastembed-bge-small-en-v1.5
+      - run: uv sync --frozen --no-dev
+      - name: Run one update and refresh the snapshot
+        run: uv run python scripts/update_map.py
+      - name: Commit the new snapshot
+        run: |
+          if git diff --quiet -- snapshot/frontier.db; then echo "No changes."; exit 0; fi
+          git config user.name "frontier-map-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add snapshot/frontier.db
+          git commit -m "Weekly open-problems map update"
+          git push

@@ -1,0 +1,32 @@
+[
+  {
+    "number": 2,
+    "title": "Handwritten digits with PyTorch",
+    "level": "Foundations",
+    "summary": "The same ideas at real scale: a network that reads handwritten digits, and the tricks that make training work."
+  },
+  {
+    "number": 3,
+    "title": "Train a tiny GPT on a book",
+    "level": "Language models",
+    "summary": "Build a small next-word predictor and train it on a book on your laptop, then watch it learn to write."
+  },
+  {
+    "number": 4,
+    "title": "Fine-tune a small open model and measure it",
+    "level": "Language models",
+    "summary": "Teach an open model a new skill, and test honestly whether it got better or only looks better."
+  },
+  {
+    "number": 5,
+    "title": "Look inside a model",
+    "level": "Advanced",
+    "summary": "Find what single neurons in a real model respond to: the starting point of interpretability research."
+  },
+  {
+    "number": 6,
+    "title": "An assistant over your own documents",
+    "level": "Advanced",
+    "summary": "Run a model locally that answers from your files, and measure when it makes things up."
+  }
+]

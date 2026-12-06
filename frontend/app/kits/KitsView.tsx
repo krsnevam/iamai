@@ -11,7 +11,7 @@ export type Kit = {
 type Planned = { number: number; title: string; summary: string; level: string };
 
 export function KitsView() {
-  const { data, error, loading, reload } = useApi<{ kits: Kit[]; planned: Planned[] }>("/kits");
+  const { data, error, loading, reload } = useApi<{ kits: Kit[]; planned: Planned[] }>("/kit-files/index.json");
   return (
     <div className="stack loose narrow">
       <header className="pagehead">
