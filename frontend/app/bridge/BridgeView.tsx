@@ -56,6 +56,8 @@ export function BridgeView() {
         <div className="stack reveal">
           {top.map((r) => (
             <article key={r.problem_id} className="card stack">
+              <div className="fit-head">
+              <FitDial score={r.score} />
               <div className="stack tight">
                 <p className="tiny muted">Match #{r.rank}</p>
                 <h3 style={{ fontSize: 20 }}><Link href={`/frontier/${r.problem_id}`}>{r.problem.name}</Link></h3>
@@ -66,12 +68,13 @@ export function BridgeView() {
                 </div>
                 <p className="small muted">{r.problem.definition}</p>
               </div>
+              </div>
               <Factors r={r} />
               {r.projects && r.projects.length > 0 && (
-                <div className="stack tight">
-                  <h4 className="label">Small projects to start with</h4>
+                <details className="more">
+                  <summary>{r.projects.length} small projects to start with</summary>
                   <StarterProjects problemId={r.problem_id} plans={r.projects} />
-                </div>
+                </details>
               )}
             </article>
           ))}
@@ -116,19 +119,37 @@ export function BridgeView() {
   );
 }
 
+/** The overall match as a ring that fills when the card appears. The score multiplies four factors, so the
+ *  ring shows their geometric mean: the same order, on the same 0–100 scale as the bars below it. */
+function FitDial({ score }: { score: number }) {
+  const v = pct(Math.pow(Math.max(0, score), 1 / 4)), r = 26, c = 2 * Math.PI * r;
+  return (
+    <svg viewBox="0 0 64 64" className="fit-dial" role="img" aria-label={`Match ${v} out of 100`}>
+      <circle cx="32" cy="32" r={r} className="track" />
+      <circle cx="32" cy="32" r={r} className="fill" style={{ strokeDasharray: c, ["--off" as string]: c * (1 - v / 100) }} transform="rotate(-90 32 32)" />
+      <text x="32" y="37" textAnchor="middle" className="num">{v}</text>
+    </svg>
+  );
+}
+
 function Factors({ r }: { r: Ranked }) {
   return (
     <div className="stack tight">
       {FACTORS.map(([k, label]) => (
-        <div key={k}>
-          <div className="scorebars" style={{ gridTemplateColumns: "minmax(110px, 150px) minmax(60px, 1fr) 36px" }}>
-            <span>{label}</span>
-            <span className="bar" role="img" aria-label={`${label}: ${pct(r.factors[k])} out of 100`}><i style={{ width: `${pct(r.factors[k])}%` }} /></span>
-            <span className="num muted" style={{ textAlign: "right" }}>{pct(r.factors[k])}</span>
-          </div>
-          <p className="tiny muted">{r.why[k]}</p>
+        <div key={k} className="scorebars" style={{ gridTemplateColumns: "minmax(110px, 150px) minmax(60px, 1fr) 36px" }}>
+          <span>{label}</span>
+          <span className="bar grow-in" role="img" aria-label={`${label}: ${pct(r.factors[k])} out of 100`}><i style={{ width: `${pct(r.factors[k])}%` }} /></span>
+          <span className="num muted" style={{ textAlign: "right" }}>{pct(r.factors[k])}</span>
         </div>
       ))}
+      <details className="more">
+        <summary>Why these scores</summary>
+        <dl className="kv small">
+          {FACTORS.map(([k, label]) => (
+            <div key={k} style={{ display: "contents" }}><dt>{label}</dt><dd className="muted">{r.why[k]}</dd></div>
+          ))}
+        </dl>
+      </details>
     </div>
   );
 }
