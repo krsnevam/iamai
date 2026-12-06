@@ -17,6 +17,12 @@ knowledge graph.
 open-problem map. Learners can save a copy of their progress and load it on another device ("Your data" under
 "Go deeper"). Builds before this one stored learner tables on the server; they are dropped on startup.
 
+**Three languages.** The home page and the nine course chapters are in English, Hindi (`/hi`) and Kannada (`/kn`), with
+a switch in the header, a Listen button that reads each step aloud in that language, and WhatsApp and LinkedIn share
+buttons that keep the reader's language. The text lives in `frontend/messages/<language>/`; the Hindi and Kannada are
+first drafts and corrections from native speakers are welcome (see [CONTRIBUTING.md](CONTRIBUTING.md)). The site can
+also be kept on a phone's home screen.
+
 ## Run it
 
 Requirements: [uv](https://docs.astral.sh/uv/) (it installs Python 3.12 itself), Node.js 20+, and internet access
@@ -84,6 +90,7 @@ All optional, read from the environment by the backend (`backend/app/config.py`)
 | `FP_EMBED` | `auto` | `hash` uses a dependency-free fallback embedder (much weaker matching) |
 | `FP_API_URL` | `http://127.0.0.1:8000` | where the frontend proxies `/api/*`; read when the frontend is built |
 | `FP_API_PORT`, `PORT` | `8000`, `3000` | ports used by `run.sh` |
+| `FP_SITE_URL` | the Vercel production address, else `http://localhost:3000` | the site's public address, used in link previews and the sitemap; set it when you add your own domain. Read when the frontend is built |
 
 To start again from nothing, stop the app and delete `backend/data/frontier.db*`.
 
@@ -147,6 +154,7 @@ backend/app/
   bridge/      readiness and ranking, project templates, research mentor
   routers/     HTTP API (learning, frontier, bridge, review)
 frontend/      Next.js app; see frontend/README.md
+  messages/    every word of the home page and the course, one folder per language
 ```
 
 ## How this differs from the design doc
@@ -182,8 +190,8 @@ Scope that is smaller than the MVP in the doc:
 
 ## Contributing
 
-Contributions are welcome, with or without code: report something confusing, ask for a topic, fix the wording, write a
-starter kit or a chapter. [CONTRIBUTING.md](CONTRIBUTING.md) says who the site is for, where things live, and the
+Contributions are welcome, with or without code: report something confusing, ask for a topic, fix the wording, improve
+the Hindi or Kannada, add a language, write a starter kit or a chapter. [CONTRIBUTING.md](CONTRIBUTING.md) says who the site is for, where things live, and the
 rules the project keeps.
 
 ## Licence

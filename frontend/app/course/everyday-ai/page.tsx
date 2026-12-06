@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
+import { chapterMetadata } from "@/lib/chapter-meta";
 import { ChapterView } from "./ChapterView";
 
-export const metadata: Metadata = { title: "Fakes, scams and big claims" };
+export const metadata = chapterMetadata("en", "everyday-ai");
 
 export default function Page() {
   return <ChapterView />;

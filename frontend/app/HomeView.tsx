@@ -2,13 +2,20 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useCommon } from "@/components/Chapter";
 import { Guesser } from "@/components/Guesser";
 import { CHAPTERS, chapter, ROUTES, route as getRoute, routeMinutes } from "@/lib/course";
+import { useCourseText } from "@/lib/course-text";
+import { Rich, useHref, useLocale, useMessages } from "@/lib/i18n";
+import { fill } from "@/lib/locales";
 import { chooseRoute, useStore } from "@/lib/learner";
-import { DeveloperCard } from "@/components/DeveloperCard";
+import en from "@/messages/en/home.json";
+import hi from "@/messages/hi/home.json";
+import kn from "@/messages/kn/home.json";
 
 /** How many words a visitor picks before the page says what they just did. */
 const ENOUGH = 4;
+const LINKEDIN = "https://www.linkedin.com/in/subramanya-navada-b27018194";
 
 /**
  * The front door, for anyone. One thing to play with, one next step, and a door to the rest.
@@ -16,6 +23,11 @@ const ENOUGH = 4;
  */
 export function HomeView() {
   const { store, ready } = useStore();
+  const m = useMessages({ en, hi, kn });
+  const course = useCourseText();
+  const href = useHref();
+  const locale = useLocale();
+  const common = useCommon();
   const [picked, setPicked] = useState(0);
 
   // Someone who has already begun the course continues from their first unfinished chapter.
@@ -24,16 +36,14 @@ export function HomeView() {
   const mine = ready ? getRoute(store.route) : null;
   const order = mine ? mine.chapters.map(chapter) : CHAPTERS;
   const next = order.find((c) => unfinished(c.id)) ?? CHAPTERS.find((c) => unfinished(c.id)) ?? CHAPTERS[0];
+  const nextTitle = course.chapter(next.id).title;
   const deeper = ready && (store.progress.profile.placed || store.progress.evidence.length > 0 || Object.keys(store.projects).length > 0);
 
   return (
     <div className="stack loose narrow home">
       <header className="hero">
-        <h1>An AI assistant writes by guessing the next word.</h1>
-        <p className="lede">
-          ChatGPT, Claude and Gemini all work this way. Here is a tiny one that has read only 13 nursery rhymes.
-          Pick a word, then another, and watch its guesses change.
-        </p>
+        <h1>{m.title}</h1>
+        <p className="lede">{m.lede}</p>
       </header>
 
       <Guesser onLength={setPicked} />
@@ -41,51 +51,53 @@ export function HomeView() {
       <section className="stack" aria-live="polite">
         {picked >= ENOUGH ? (
           <div className="note ok payoff">
-            <p><strong>That is the whole trick.</strong> You just wrote the way an AI assistant does: one guess at a time.</p>
-            <p>
-              This one has read 13 nursery rhymes. The big ones have read a large part of the internet, and have a much better way of guessing.
-              So how does guessing turn into answers that sound clever, and why does it sometimes make things up?
-            </p>
+            <p><Rich text={m.payoffLead} /></p>
+            <p>{m.payoffBody}</p>
           </div>
         ) : (
-          <p className="small muted">{picked === 0 ? `Pick ${ENOUGH} words to see what this has to do with ChatGPT.` : `${ENOUGH - picked} more to go.`}</p>
+          <p className="small muted">{picked === 0 ? fill(m.pick, { n: ENOUGH }) : fill(m.more, { n: ENOUGH - picked })}</p>
         )}
         <div className="row">
-          <Link className="btn" href={`/course/${next.id}`}>
-            {begun ? `Continue: chapter ${next.number}, ${next.title}` : mine ? `Start your route: ${next.title}` : "Find out how it works"}
+          <Link className="btn" href={href(`/course/${next.id}`)}>
+            {begun ? fill(m.continue, { n: next.number, title: nextTitle }) : mine ? fill(m.startRoute, { title: nextTitle }) : m.find}
           </Link>
-          <span className="small muted">{begun || mine ? `About ${next.minutes} minutes.` : "9 short chapters you play with. Free, nothing to install, no account."}</span>
+          <span className="small muted">{begun || mine ? fill(m.aboutMinutes, { m: next.minutes }) : m.free}</span>
         </div>
       </section>
 
       <section id="routes" className="stack" aria-labelledby="routes-h" style={{ scrollMarginTop: 80 }}>
-        <h2 id="routes-h">Or pick the route that fits you</h2>
+        <h2 id="routes-h">{m.routesTitle}</h2>
         <ul className="list card routes">
           {ROUTES.map((r) => {
             const first = r.chapters.find(unfinished) ?? r.chapters[0];
+            const mins = routeMinutes(r);
+            const time = mins >= 90 ? fill(m.hours, { h: Math.round(mins / 30) / 2 }) : fill(m.minutes, { m: mins });
             return (
               <li key={r.id}>
-                <Link href={`/course/${first}`} onClick={() => chooseRoute(r.id)}><strong>{r.title}</strong></Link>
-                {mine?.id === r.id && <span className="badge ok">Your route</span>}
-                <p className="small muted">{r.text}</p>
-                <p className="tiny muted">{r.chapters.length} chapters · about {routeMinutes(r) >= 90 ? `${Math.round(routeMinutes(r) / 30) / 2} hours` : `${routeMinutes(r)} minutes`}, in sittings as short as you like</p>
+                <Link href={href(`/course/${first}`)} onClick={() => chooseRoute(r.id)}><strong>{course.route(r.id).title}</strong></Link>
+                {mine?.id === r.id && <span className="badge ok">{m.yourRoute}</span>}
+                <p className="small muted">{course.route(r.id).text}</p>
+                <p className="tiny muted">{fill(m.routeMeta, { n: r.chapters.length, time })}</p>
               </li>
             );
           })}
         </ul>
-        <p className="small"><Link href="/course">See all 9 chapters</Link></p>
+        <p className="small"><Link href={href("/course")}>{m.seeAll}</Link></p>
       </section>
 
       <section className="door stack" aria-labelledby="door-h">
-        <h2 id="door-h">Want to go further than understanding it?</h2>
-        <p>
-          Behind this door is the other half of the site: real code to run on your own computer, a practice AI to catch out,
-          and a live map of what AI still can’t do, with small projects you could take on yourself.
-        </p>
-        <div><Link className="btn" href="/explore">{deeper ? "Back to where you left off" : "Go deeper"}</Link></div>
+        <h2 id="door-h">{m.doorTitle}</h2>
+        <p>{m.doorText}</p>
+        <div className="row"><Link className="btn" href="/explore">{deeper ? m.doorBack : m.doorBtn}</Link>{locale !== "en" && <span className="small muted">({common.notes.english})</span>}</div>
       </section>
 
-      <DeveloperCard compact />
+      <section className="dev compact" aria-label={m.about}>
+        <span className="avatar" aria-hidden="true">SN</span>
+        <p className="small">
+          <Rich text={m.builtBy} />{" "}
+          <a href={LINKEDIN} target="_blank" rel="noreferrer">{m.linkedin}</a> · <Link href="/about">{m.about}</Link>
+        </p>
+      </section>
     </div>
   );
 }

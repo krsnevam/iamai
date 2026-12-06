@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
+import { courseMetadata } from "@/lib/chapter-meta";
 import { CourseView } from "./CourseView";
 
-export const metadata: Metadata = { title: "How AI works" };
+export const metadata = courseMetadata("en");
 
 export default function Page() {
   return <CourseView />;

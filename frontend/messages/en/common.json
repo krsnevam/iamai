@@ -1,0 +1,89 @@
+{
+  "nav": {
+    "course": "How AI works",
+    "deeper": "Go deeper",
+    "language": "Language"
+  },
+  "foot": {
+    "privacy": "No accounts. Your progress stays in this browser; the server keeps none of it.",
+    "about": "About and credits",
+    "data": "Your data",
+    "reviewers": "For reviewers"
+  },
+  "notes": {
+    "draft": "This translation is new and still being checked. Spot a mistake? [Tell us](https://github.com/krsnevam/iamai/issues/new?template=improve-a-translation.yml).",
+    "demo": "This example stays in English because it works on English words. Everything around it is in your language.",
+    "english": "in English"
+  },
+  "header": {
+    "course": "How AI works",
+    "chapter": "Chapter {n}",
+    "minute": "The one-minute version",
+    "time": "About {m} minutes for the whole chapter. Stop whenever you like; your place is kept.",
+    "tries": "Things to try in this chapter",
+    "done": "{n} of {total} done",
+    "doneMark": "(done)",
+    "saved": "Saved in this browser only."
+  },
+  "steps": {
+    "step": "Step {i} of {n}",
+    "whole": "The whole chapter, on one page",
+    "listenStep": "Listen to this step",
+    "listenAll": "Listen to the chapter",
+    "showAll": "Show it all on one page",
+    "showSteps": "Show one step at a time",
+    "back": "Back",
+    "next": "Next",
+    "nextTitled": "Next: {title}",
+    "nav": "Steps in this chapter"
+  },
+  "listen": {
+    "pause": "Pause",
+    "resume": "Carry on",
+    "stop": "Stop"
+  },
+  "glossary": {
+    "title": "Words you now know"
+  },
+  "frontier": {
+    "kicker": "Today’s frontier",
+    "title": "Where this still breaks today",
+    "intro": "What you just saw is still unsolved in the largest AI systems.",
+    "source": "These come from our live map of open problems, which updates as new research papers come out.",
+    "english": "The problem names and quotes come from research papers, so they are in English.",
+    "loading": "Loading an open problem",
+    "noPapers": "No research papers on this are on the map yet, so here is only the definition: {definition}",
+    "paper": "1 paper so far",
+    "papers": "{n} papers so far",
+    "see": "See the problem and small projects to start with"
+  },
+  "end": {
+    "kickerKit": "Run it yourself",
+    "kickerNext": "What next",
+    "titleKit": "Starter kit {n}: this, on your computer",
+    "titleRouteDone": "You’ve finished your route",
+    "titleNext": "Keep going",
+    "next": "Next: **Chapter {n}, {title}.** {blurb}",
+    "routeDone": "That was the last chapter on “{route}”. There is more whenever you want it.",
+    "courseDone": "That’s the whole course so far. See what you can work on, or try breaking the practice AI.",
+    "getKit": "Get starter kit {n}",
+    "chapterBtn": "Chapter {n}: {title}",
+    "deeper": "Go deeper",
+    "all": "All chapters",
+    "who": "Know someone who should read this?",
+    "share": "Share this chapter",
+    "copied": "Link copied",
+    "shareText": "I found this short, hands-on explanation useful: {title}"
+  },
+  "copy": {
+    "copy": "Copy",
+    "copied": "Copied"
+  },
+  "guesser": {
+    "first": "Pick a first word…",
+    "group": "Its guesses for the next word",
+    "end": "(end of line)",
+    "undo": "Undo",
+    "again": "Start again"
+  }
+}

@@ -1,88 +1,64 @@
 "use client";
 
 import { useState } from "react";
-import { ChapterEnd, ChapterSteps, ChapterHeader, Frontier, Glossary, Prose, Section, useTries } from "@/components/Chapter";
+import { ChapterEnd, ChapterSteps, ChapterHeader, Frontier, Glossary, Prose, Section, useCommon, useTries } from "@/components/Chapter";
+import { Rich, useLocale, useMessages } from "@/lib/i18n";
+import { fill } from "@/lib/locales";
+import en from "@/messages/en/words-as-numbers.json";
+import hi from "@/messages/hi/words-as-numbers.json";
+import kn from "@/messages/kn/words-as-numbers.json";
 
 const CHAPTER = "words-as-numbers";
+const MESSAGES = { en, hi, kn };
+/** The open problems this chapter ends on; what the reader saw of each is in the messages under the same id. */
+const FRONTIER = ["low-resource-languages", "cultural-bias"] as const;
 
 export function ChapterView() {
   const { mark } = useTries(CHAPTER);
+  const m = useMessages(MESSAGES);
   return (
     <ChapterSteps>
-      <ChapterHeader id={CHAPTER} lede={<>
-        A computer can only do sums. So before any AI can read a single word, the word has to become numbers. How that is done
-        explains a lot: why AI is better in English, why it struggles to count letters, and how it can tell that a puppy is like a dog.
-      </>} />
+      <ChapterHeader id={CHAPTER} lede={m.lede} />
 
-      <Section id="pieces" kicker="1 · Chopping text into pieces" title="Text becomes pieces">
+      <Section id="pieces" kicker={m.pieces.kicker} title={m.pieces.title}>
         <Prose>
-          <p>
-            First, text is chopped into pieces called <b>tokens</b>. Common words stay whole. Rarer words are split into parts the model
-            has seen before, like <i>un · believ · ably</i>. Each piece gets a number, and from then on the model only ever sees the numbers.
-          </p>
-          <p><b>Try it: type something.</b> Then try a sentence in another language, such as <i>Habari ya asubuhi, rafiki yangu</i>.</p>
+          <p><Rich text={m.pieces.intro} /></p>
+          <p><Rich text={m.pieces.try} /></p>
         </Prose>
         <Tokenizer onCostly={() => mark("other-language")} />
         <Prose>
-          <p>
-            Our chopper uses a small built-in list of English pieces. Real ones learn tens of thousands of pieces from huge amounts of text,
-            but the effect is the same. Text in languages that are rare online gets cut into many more pieces, so it costs more, fits less
-            into the model&apos;s memory, and the model has seen far less of it. It also explains a famous blind spot: asked how many
-            r&apos;s are in &ldquo;strawberry&rdquo;, a model sees pieces like <i>straw · berry</i>, not letters.
-          </p>
+          <p><Rich text={m.pieces.after} /></p>
         </Prose>
       </Section>
 
-      <Section id="map" kicker="2 · Meaning as a place" title="A map of meanings">
+      <Section id="map" kicker={m.map.kicker} title={m.map.title}>
         <Prose>
-          <p>
-            A number on its own says nothing about meaning. So each piece is also given a <b>place on a map</b>. Words used in similar
-            sentences end up close together. Nobody draws this map by hand; the model works it out while learning to predict text,
-            because &ldquo;puppy&rdquo; and &ldquo;dog&rdquo; turn up in the same kinds of sentences.
-          </p>
-          <p><b>Try it: click a word to see its nearest neighbours.</b> Try three different words.</p>
+          <p><Rich text={m.map.intro} /></p>
+          <p><Rich text={m.map.try} /></p>
         </Prose>
         <MeaningMap onExplored={(n) => n >= 3 && mark("neighbours")} />
         <Prose>
-          <p>
-            Real maps have hundreds or thousands of directions, not two, so words can be close in one sense (both animals) and far in
-            another (wild or tame). We have flattened it to two so you can see it. These places are called <b>embeddings</b>.
-          </p>
+          <p><Rich text={m.map.after} /></p>
         </Prose>
       </Section>
 
-      <Section id="sums" kicker="3 · Directions mean something" title="Doing sums with words">
+      <Section id="sums" kicker={m.sums.kicker} title={m.sums.title}>
         <Prose>
-          <p>
-            Because words are places, you can do sums with them. Moving from <i>man</i> to <i>woman</i> is a direction on the map. Start at
-            <i> king</i>, move the same way, and you land on <i>queen</i>. Here is a tiny map with just four directions, each with a name, so you
-            can see why it works.
-          </p>
-          <p><b>Try it: work out king − man + woman.</b> Then look for a sum that lands where no word exists.</p>
+          <p><Rich text={m.sums.intro} /></p>
+          <p><Rich text={m.sums.try} /></p>
         </Prose>
         <WordSums onResult={(a, b, c, exact) => {
           if (a === "king" && b === "man" && c === "woman") mark("arithmetic");
           if (!exact) mark("hole");
         }} />
         <Prose>
-          <p>
-            The same trick shows a problem. The map is learned from what people wrote, so it absorbs their habits. A well-known 2016
-            study found that in a widely used map, <i>computer programmer − man + woman</i> landed near <i>homemaker</i>. Nobody wrote that
-            rule in. It came from the text.
-          </p>
+          <p><Rich text={m.sums.after} /></p>
         </Prose>
       </Section>
 
-      <Glossary words={[
-        ["Token", "A piece of text, a whole word or part of one. Models read and write tokens, not letters."],
-        ["Embedding", "A word’s place on the meaning map: a list of numbers."],
-        ["Direction", "A way of moving on the map that means something, like from male to female."],
-      ]} />
+      <Glossary words={m.glossary.map((g): [string, string] => [g.word, g.text])} />
 
-      <Frontier items={[
-        { id: "low-resource-languages", saw: "Your sentence in another language broke into far more pieces. Most of the world’s 7,000 languages have little text online, so models know them less well and charge more to use them." },
-        { id: "cultural-bias", saw: "The map learns from what people wrote, habits included. Whose writing fills the training data decides whose view of the world the model takes as normal." },
-      ]} />
+      <Frontier items={FRONTIER.map((id) => ({ id, saw: m.frontier[id] }))} />
 
       <ChapterEnd id={CHAPTER} />
     </ChapterSteps>
@@ -90,6 +66,7 @@ export function ChapterView() {
 }
 
 /* ------------------------------------------------------------------ tokenizer */
+// The pieces are English, so the chopper and its opening sentence stay in English in every language.
 const VOCAB = new Set(`the a an and or but if of to in on at by for with from as is are was were be been being it its this that these those
 i you he she we they me him her us them my your his our their what which who when where why how not no yes do does did done have has had
 can could will would should may might must say said get got make made go went see saw know knew think thought take took come came want
@@ -111,7 +88,7 @@ const LONGEST = Math.max(...[...PIECES].map((p) => p.length));
 /** Greedy longest match against known pieces, like a (very) small real tokenizer. Unknown stretches become 2-letter scraps. */
 function tokenize(text: string): string[] {
   const out: string[] = [];
-  for (const raw of text.match(/[\p{L}\p{N}']+|[^\s\p{L}\p{N}]/gu) ?? []) {
+  for (const raw of text.match(/[\p{L}\p{M}\p{N}']+|[^\s\p{L}\p{M}\p{N}]/gu) ?? []) {
     const w = raw.toLowerCase();
     if (!/\p{L}/u.test(w) || VOCAB.has(w)) { out.push(raw); continue; }
     for (let i = 0; i < w.length;) {
@@ -134,30 +111,37 @@ function pieceId(s: string) {
 function Tokenizer({ onCostly }: { onCostly: () => void }) {
   const [text, setText] = useState("Unbelievably, the chatbot answered my question in a sentence.");
   const toks = tokenize(text);
-  const words = (text.match(/[\p{L}\p{N}']+/gu) ?? []).length;
-  const ratio = words ? toks.filter((t) => /[\p{L}\p{N}]/u.test(t)).length / words : 0;
+  const words = (text.match(/[\p{L}\p{M}\p{N}']+/gu) ?? []).length;
+  const ratio = words ? toks.filter((t) => /[\p{L}\p{M}\p{N}]/u.test(t)).length / words : 0;
+  const m = useMessages(MESSAGES);
+  const common = useCommon();
+  const locale = useLocale();
+  // English until the reader types in another script.
+  const lang = /[^\p{Script=Latin}\P{L}]/u.test(text) ? undefined : "en";
   return (
     <div className="card stack">
+      {locale !== "en" && <p className="tiny muted">{common.notes.demo}</p>}
       <label className="field">
-        <span className="label">Your text</span>
-        <textarea rows={2} value={text} onChange={(e) => {
+        <span className="label">{m.pieces.yourText}</span>
+        <textarea rows={2} value={text} lang={lang} onChange={(e) => {
           setText(e.target.value);
-          const t = tokenize(e.target.value), w = (e.target.value.match(/[\p{L}\p{N}']+/gu) ?? []).length;
-          if (w >= 3 && t.filter((x) => /[\p{L}\p{N}]/u.test(x)).length / w >= 1.8) onCostly();
+          const t = tokenize(e.target.value), w = (e.target.value.match(/[\p{L}\p{M}\p{N}']+/gu) ?? []).length;
+          if (w >= 3 && t.filter((x) => /[\p{L}\p{M}\p{N}]/u.test(x)).length / w >= 1.8) onCostly();
         }} />
       </label>
-      <div className="tokens" aria-label="The pieces">
-        {toks.map((t, i) => <span key={i} className={`tok t${i % 4}`}>{t}<small>{pieceId(t)}</small></span>)}
+      <div className="tokens" aria-label={m.pieces.piecesLabel}>
+        {toks.map((t, i) => <span key={i} className={`tok t${i % 4}`} lang={lang}>{t}<small>{pieceId(t)}</small></span>)}
       </div>
       <p className="small muted num">
-        {words} word{words === 1 ? "" : "s"} → {toks.length} pieces
-        {words > 0 && <> · {ratio.toFixed(1)} pieces per word{ratio >= 1.8 ? ": expensive" : ratio <= 1.2 ? ": cheap" : ""}</>}
+        {fill(words === 1 ? m.pieces.countOne : m.pieces.countMany, { words, pieces: toks.length })}
+        {words > 0 && <> · {fill(ratio >= 1.8 ? m.pieces.perWordExpensive : ratio <= 1.2 ? m.pieces.perWordCheap : m.pieces.perWord, { ratio: ratio.toFixed(1) })}</>}
       </p>
     </div>
   );
 }
 
 /* ------------------------------------------------------------------ meaning map */
+// English words, placed by hand: they stay in English in every language.
 const MAP: [string, number, number][] = [
   ["dog", 20, 22], ["puppy", 16, 17], ["cat", 27, 19], ["kitten", 24, 13], ["horse", 31, 29], ["cow", 36, 25], ["lion", 11, 31], ["tiger", 8, 26],
   ["apple", 70, 17], ["banana", 76, 13], ["bread", 65, 25], ["cheese", 72, 26], ["pizza", 80, 21], ["soup", 62, 18],
@@ -170,8 +154,11 @@ const MAP: [string, number, number][] = [
 function MeaningMap({ onExplored }: { onExplored: (n: number) => void }) {
   const [sel, setSel] = useState<string | null>(null);
   const [seen, setSeen] = useState<string[]>([]);
-  const at = MAP.find((m) => m[0] === sel);
-  const near = at ? MAP.filter((m) => m !== at).map((m) => ({ m, d: Math.hypot(m[1] - at[1], m[2] - at[2]) })).sort((a, b) => a.d - b.d).slice(0, 3) : [];
+  const m = useMessages(MESSAGES);
+  const common = useCommon();
+  const locale = useLocale();
+  const at = MAP.find((p) => p[0] === sel);
+  const near = at ? MAP.filter((p) => p !== at).map((p) => ({ p, d: Math.hypot(p[1] - at[1], p[2] - at[2]) })).sort((a, b) => a.d - b.d).slice(0, 3) : [];
   const pick = (w: string) => {
     setSel(w);
     const next = seen.includes(w) ? seen : [...seen, w];
@@ -180,13 +167,14 @@ function MeaningMap({ onExplored }: { onExplored: (n: number) => void }) {
   };
   return (
     <div className="card stack">
-      <svg viewBox="0 0 100 100" className="meaning-map" role="group" aria-label="Map of word meanings">
-        {at && near.map(({ m }) => <line key={m[0]} x1={at[1]} y1={at[2]} x2={m[1]} y2={m[2]} className="near-line" />)}
+      {locale !== "en" && <p className="tiny muted">{common.notes.demo}</p>}
+      <svg viewBox="0 0 100 100" className="meaning-map" role="group" aria-label={m.map.label}>
+        {at && near.map(({ p }) => <line key={p[0]} x1={at[1]} y1={at[2]} x2={p[1]} y2={p[2]} className="near-line" />)}
         {MAP.map(([w, x, y]) => {
-          const on = w === sel, isNear = near.some((n) => n.m[0] === w);
+          const on = w === sel, isNear = near.some((n) => n.p[0] === w);
           return (
             <g key={w} className={`word ${on ? "on" : ""} ${isNear ? "near" : ""}`} transform={`translate(${x} ${y})`}
-               tabIndex={0} role="button" aria-pressed={on} aria-label={w}
+               tabIndex={0} role="button" aria-pressed={on} aria-label={w} lang="en"
                onClick={() => pick(w)} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), pick(w))}>
               <circle r={on ? 1.6 : 1.1} />
               <text y={-2.2} textAnchor="middle">{w}</text>
@@ -195,25 +183,25 @@ function MeaningMap({ onExplored }: { onExplored: (n: number) => void }) {
         })}
       </svg>
       <p className="small" aria-live="polite">
-        {at ? <>Closest to <b>{at[0]}</b>: {near.map(({ m, d }, i) => <span key={m[0]}>{i ? ", " : ""}<b>{m[0]}</b> <span className="muted num">({d.toFixed(0)} apart)</span></span>)}</>
-            : <span className="muted">Click any word.</span>}
+        {at ? <><Rich text={m.map.closest} vars={{ word: at[0] }} /> {near.map(({ p, d }, i) => <span key={p[0]}>{i ? ", " : ""}<b lang="en">{p[0]}</b> <span className="muted num">{fill(m.map.apart, { d: d.toFixed(0) })}</span></span>)}</>
+            : <span className="muted">{m.map.hint}</span>}
       </p>
     </div>
   );
 }
 
 /* ------------------------------------------------------------------ word sums */
-const DIMS = ["royal", "female", "grown-up", "horse"];
+// English words; the four numbers of each follow the directions named in the messages (sums.dims), in that order.
 const VEC: Record<string, number[]> = {
   king: [1, 0, 1, 0], queen: [1, 1, 1, 0], man: [0, 0, 1, 0], woman: [0, 1, 1, 0], boy: [0, 0, 0, 0], girl: [0, 1, 0, 0],
   prince: [1, 0, 0, 0], princess: [1, 1, 0, 0], stallion: [0, 0, 1, 1], mare: [0, 1, 1, 1], colt: [0, 0, 0, 1], filly: [0, 1, 0, 1],
 };
 const NAMES = Object.keys(VEC);
 
-function VecRow({ name, v }: { name: string; v: number[] }) {
+function VecRow({ name, v, lang }: { name: string; v: number[]; lang?: string }) {
   return (
     <tr>
-      <th scope="row">{name}</th>
+      <th scope="row" lang={lang}>{name}</th>
       {v.map((x, i) => <td key={i}><span className={`cell ${x > 0 ? "pos" : x < 0 ? "neg" : ""}`}>{x}</span></td>)}
     </tr>
   );
@@ -224,6 +212,9 @@ function WordSums({ onResult }: { onResult: (a: string, b: string, c: string, ex
   const r = VEC[a].map((x, i) => x - VEC[b][i] + VEC[c][i]);
   const ranked = NAMES.map((n) => ({ n, d: Math.hypot(...VEC[n].map((x, i) => x - r[i])) })).sort((p, q) => p.d - q.d);
   const exact = ranked[0].d === 0;
+  const m = useMessages(MESSAGES);
+  const common = useCommon();
+  const locale = useLocale();
   const change = (set: (v: string) => void, which: 0 | 1 | 2) => (e: React.ChangeEvent<HTMLSelectElement>) => {
     set(e.target.value);
     const [na, nb, nc] = [which === 0 ? e.target.value : a, which === 1 ? e.target.value : b, which === 2 ? e.target.value : c];
@@ -231,27 +222,28 @@ function WordSums({ onResult }: { onResult: (a: string, b: string, c: string, ex
     onResult(na, nb, nc, NAMES.some((n) => VEC[n].every((x, i) => x === rr[i])));
   };
   const sel = (v: string, on: ReturnType<typeof change>, label: string) => (
-    <select value={v} onChange={on} aria-label={label}>{NAMES.map((n) => <option key={n}>{n}</option>)}</select>
+    <select value={v} onChange={on} aria-label={label}>{NAMES.map((n) => <option key={n} lang="en">{n}</option>)}</select>
   );
   return (
     <div className="card stack">
+      {locale !== "en" && <p className="tiny muted">{common.notes.demo}</p>}
       <div className="row sums">
-        {sel(a, change(setA, 0), "Start at")} <b aria-hidden="true">−</b> {sel(b, change(setB, 1), "minus")} <b aria-hidden="true">+</b>{" "}
-        {sel(c, change(setC, 2), "plus")} <b aria-hidden="true">=</b>
-        <span className={`badge ${exact ? "ok" : "warn"}`} aria-live="polite">{exact ? ranked[0].n : `no word here (nearest: ${ranked[0].n})`}</span>
+        {sel(a, change(setA, 0), m.sums.startAt)} <b aria-hidden="true">−</b> {sel(b, change(setB, 1), m.sums.minus)} <b aria-hidden="true">+</b>{" "}
+        {sel(c, change(setC, 2), m.sums.plus)} <b aria-hidden="true">=</b>
+        <span className={`badge ${exact ? "ok" : "warn"}`} aria-live="polite" lang={exact ? "en" : undefined}>{exact ? ranked[0].n : fill(m.sums.noWord, { word: ranked[0].n })}</span>
       </div>
       <div className="table-wrap">
         <table className="table vec-table">
-          <thead><tr><th>word</th>{DIMS.map((d) => <th key={d}>{d}</th>)}</tr></thead>
+          <thead><tr><th>{m.sums.word}</th>{m.sums.dims.map((d) => <th key={d}>{d}</th>)}</tr></thead>
           <tbody>
-            <VecRow name={a} v={VEC[a]} />
-            <VecRow name={`− ${b}`} v={VEC[b].map((x) => -x)} />
-            <VecRow name={`+ ${c}`} v={VEC[c]} />
-            <VecRow name="= result" v={r} />
+            <VecRow name={a} v={VEC[a]} lang="en" />
+            <VecRow name={`− ${b}`} v={VEC[b].map((x) => -x)} lang="en" />
+            <VecRow name={`+ ${c}`} v={VEC[c]} lang="en" />
+            <VecRow name={m.sums.result} v={r} />
           </tbody>
         </table>
       </div>
-      {!exact && <p className="small muted">The sum points somewhere no word in this little map lives. Real maps have holes like this too, and models still have to say something there.</p>}
+      {!exact && <p className="small muted">{m.sums.hole}</p>}
     </div>
   );
 }

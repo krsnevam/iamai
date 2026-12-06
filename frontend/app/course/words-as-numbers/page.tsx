@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
+import { chapterMetadata } from "@/lib/chapter-meta";
 import { ChapterView } from "./ChapterView";
 
-export const metadata: Metadata = { title: "Words as numbers" };
+export const metadata = chapterMetadata("en", "words-as-numbers");
 
 export default function Page() {
   return <ChapterView />;

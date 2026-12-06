@@ -14,6 +14,7 @@ const CREDITS: { name: string; href: string; what: string }[] = [
   { name: "FastAPI, SQLAlchemy and SQLite", href: "https://fastapi.tiangolo.com", what: "The small server behind the lessons and the map." },
   { name: "FastEmbed and the BGE small embedding model (BAAI)", href: "https://github.com/qdrant/fastembed", what: "Used to match passages from papers to the open problem they are about." },
   { name: "Geist, by Vercel", href: "https://vercel.com/font", what: "The typeface." },
+  { name: "Noto Sans Devanagari and Noto Sans Kannada, by Google", href: "https://fonts.google.com/noto", what: "The typefaces for the Hindi and Kannada pages." },
   { name: "Traditional nursery rhymes", href: "/course/next-word", what: "The word-guesser on the home page learned everything it knows from 13 of them. They are in the public domain." },
 ];
 
@@ -22,6 +23,7 @@ const REPO = "https://github.com/krsnevam/iamai";
 const HELP: { title: string; text: string }[] = [
   { title: "Tell us what confused you", text: "A sentence you had to read twice, a wrong fact, a widget that misbehaved. Reports like these improve the site fastest." },
   { title: "Ask for a topic", text: "Say who it is for and what they should be able to do afterwards." },
+  { title: "Improve the Hindi or Kannada", text: "The home page and the course are in both, as first drafts. If a sentence is not how people really say it, send a better one. New languages are welcome too." },
   { title: "Fix the wording", text: "Chapter and lesson text lives in plain files that can be edited from the GitHub website." },
   { title: "Write a starter kit or a chapter", text: "Starter kits 2 to 6 are planned and open for anyone to take on." },
   { title: "Check the map", text: "If a quote is filed under the wrong open problem, or a problem is missing, point us to the paper." },

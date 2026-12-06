@@ -1,0 +1,100 @@
+{
+  "lede": "Every AI system you have heard of, from spam filters to chatbots, learns the same basic way. In the next 20 minutes you will teach one yourself, watch it fail, fix it, and then see the places where the best systems in the world still fail in exactly the same way.",
+  "guess": {
+    "kicker": "1 · A machine that guesses",
+    "title": "Start with a line",
+    "intro": [
+      "Here are some blue dots and orange dots. Imagine they are emails: blue is real mail, orange is spam, and where a dot sits depends on two things we measured, like how many links it has and how many words are in capitals.",
+      "Our machine is as simple as it gets. It draws one straight line and says “orange on this side, blue on that side”. That line is controlled by two dials: **turn** and **slide**. Right now the dials are set badly. **Try it: move the dials until almost every dot is on the right side.** Dots it gets wrong have a dark outline."
+    ],
+    "widget": "Sort the dots with one line",
+    "after": "Now press **Start over**, then **Let it learn**, and keep your eyes on the dials. They move on their own. That is all “machine learning” means: **the machine turns its own dials until its mistakes go down.** The dials have a proper name, **weights**, and the single line-drawing unit is called a **neuron**."
+  },
+  "downhill": {
+    "kicker": "2 · How it knows which way to turn",
+    "title": "Walking downhill in fog",
+    "text": [
+      "The machine can't see the answer. All it gets is a score for how wrong it is right now: the **error score**, the number shown with the picture above. Confident and wrong costs a lot; unsure costs a little; confident and right costs almost nothing.",
+      "Picture standing on a hillside in thick fog, trying to reach the bottom. You can't see the valley, but you can feel which way the ground slopes under your feet. So you take a small step downhill, feel again, and take another step. Do that enough times and you reach the bottom.",
+      "That is exactly what happened when you pressed **Let it learn**. Each round, the machine works out, for every dial, whether turning it a little up or a little down would lower the error score, and nudges it that way. This is called **gradient descent**, and it is how every large AI model is trained, including the ones with hundreds of billions of dials. The chart under the stats is the walk downhill."
+    ]
+  },
+  "layers": {
+    "kicker": "3 · When a straight line isn't enough",
+    "title": "The ring problem",
+    "intro": [
+      "Now the blue dots sit in the middle and the orange dots surround them. **Press Let it learn and watch.** However long it tries, one straight line cannot put a ring on one side. The error score gets stuck near 0.69, which is what you'd get from tossing a coin.",
+      "The fix: put a few neurons *in between*, each drawing its own line, and let the last neuron combine their votes. These in-between neurons are a **hidden layer**. **Slide “Hidden neurons” up to 3 and press Let it learn again.** How few can solve it? Then try the four corners, the spiral, or click to draw your own pattern."
+    ],
+    "widget": "Add hidden neurons",
+    "after": "Stack more layers and you get a **deep** network; that is all “deep learning” means. The spiral needs about 16 hidden neurons. A model that writes text uses billions, arranged in dozens of layers, but each one is still this same little line-drawer with dials."
+  },
+  "steps": {
+    "kicker": "4 · Learning too fast",
+    "title": "How big a step?",
+    "intro": [
+      "Back to the foggy hill. How far should each step go? Tiny steps are safe but take forever. Big steps are fast, until you leap straight over the valley and land higher up the other side. The size of the step is the **learning rate**.",
+      "**Try it: press Let it learn at 0.03, then at 1, then drag the step size to 30 or 100.** Watch the error chart."
+    ],
+    "widget": "Change the step size",
+    "after": "At huge step sizes the error score jumps around and can get stuck for good, with the neurons pushed so far they stop responding. Choosing the step size is one of the first things engineers tune when training real models, and a bad choice can waste weeks of computer time."
+  },
+  "unsure": {
+    "kicker": "5 · What it knows, and what it doesn't",
+    "title": "Sure, but for no reason",
+    "intro": "Let this one learn until it makes no mistakes. Point at the picture: near the dots it is rightly confident. Now press **Zoom out** to see far beyond the square where the dots live, and point at the empty space.",
+    "widget": "Look beyond the dots",
+    "after": "Out there, where it has never seen a single dot, it still answers, often 100% sure. It has no way to say “I've never seen anything like this”. It only knows how to pick a side. Keep that picture in mind: you have just found one of the biggest unsolved problems in AI."
+  },
+  "glossary": [
+    { "word": "Neuron", "text": "A unit that weighs its inputs and gives one answer. On its own it can only draw a straight line." },
+    { "word": "Weights", "text": "The dials inside a neuron. Learning means setting them." },
+    { "word": "Error score (loss)", "text": "One number for how wrong the machine is right now. Training tries to lower it." },
+    { "word": "Gradient descent", "text": "Nudging every dial a little in the direction that lowers the error, over and over." },
+    { "word": "Hidden layer", "text": "Neurons between input and answer. They let the boundary bend." },
+    { "word": "Learning rate", "text": "How big each nudge is. Too small is slow; too big goes wild." }
+  ],
+  "frontier": {
+    "intro": "What you saw in this little network is still unsolved in the largest AI systems.",
+    "saw": {
+      "ood-robustness": "When you zoomed out, the network painted confident colours over empty space it had never seen. Real systems do the same when the world they meet differs from the data they learned from, and nobody yet knows how to make that reliably safe.",
+      "uncertainty-calibration": "The shading showed how sure the network was. Being sure is not the same as being right. Getting large models to be exactly as confident as they deserve to be is still open.",
+      "sample-efficiency": "Your network needed dozens of dots and hundreds of rounds to learn a ring that you saw at a glance. People learn from a handful of examples; machines still need far more."
+    }
+  },
+  "kitText": "The same network you just trained, in about 150 lines of Python, with no AI library hiding the steps. Run it on any laptop in under a second, then try the experiments: the ring that one neuron can't solve, the step size that blows up, and a big network that memorises mistakes.",
+  "play": {
+    "canvasLabel": "{title}: {total} dots, the network gets {mistakes} wrong.",
+    "probe": "Here it says {colour}, {percent}% sure",
+    "colours": { "blue": "blue", "orange": "orange" },
+    "clickToAdd": "Click the picture to add a dot.",
+    "pointToSee": "Point at the picture to see how sure it is.",
+    "mistakes": "Mistakes",
+    "errorScore": "Error score",
+    "rounds": "Rounds",
+    "chartNote": "Error score over time. Down is better.",
+    "pause": "Pause",
+    "keepLearning": "Keep learning",
+    "letLearn": "Let it learn",
+    "startOver": "Start over",
+    "moveLine": "Move the line yourself",
+    "turn": "Turn:",
+    "slide": "Slide:",
+    "hiddenNeurons": "Hidden neurons:",
+    "knobs": "{n} knobs to learn",
+    "oneNeuron": "just one neuron: straight lines only",
+    "stepSize": "Step size (learning rate):",
+    "hugeSteps": "huge steps",
+    "tinySteps": "tiny steps",
+    "mediumSteps": "medium steps",
+    "chooseDots": "Choose the dots",
+    "datasets": { "blobs": "Two groups", "ring": "Ring", "xor": "Four corners", "spiral": "Spiral" },
+    "addDots": "Add dots",
+    "add": "Add:",
+    "blue": "Blue",
+    "orange": "Orange",
+    "clearAll": "Clear all",
+    "zoomBackIn": "Zoom back in",
+    "zoomOut": "Zoom out: look beyond the dots"
+  }
+}

@@ -5,9 +5,19 @@ import { Children, isValidElement, useCallback, useEffect, useRef, useState, typ
 import { useApi } from "@/lib/api";
 import { chapter as getChapter, nextChapter, nextOnRoute, route as getRoute } from "@/lib/course";
 import { markTry, update, useStore } from "@/lib/learner";
+import { Rich, useHref, useLocale, useMessages } from "@/lib/i18n";
+import { fill } from "@/lib/locales";
+import { useCourseText } from "@/lib/course-text";
+import en from "@/messages/en/common.json";
+import hi from "@/messages/hi/common.json";
+import kn from "@/messages/kn/common.json";
 import { Listen } from "./Listen";
 import { EpistemicBadge, Loading } from "@/components/ui";
 import { PaperLink } from "./PaperLink";
+
+const COMMON = { en, hi, kn };
+/** The shared words of the course (step bar, chapter header and ending) in the reader's language. */
+export const useCommon = () => useMessages(COMMON);
 
 /** Which of a chapter's tries are done, and a stable function to mark one. */
 export function useTries(chapterId: string) {
@@ -19,33 +29,38 @@ export function useTries(chapterId: string) {
 
 export function ChapterHeader({ id, lede }: { id: string; lede: ReactNode }) {
   const c = getChapter(id);
+  const m = useCommon();
+  const text = useCourseText().chapter(id);
+  const href = useHref();
+  const locale = useLocale();
   const { done } = useTries(id);
   const n = c.tries.filter((t) => done.includes(t.id)).length;
   return (
     <header className="pagehead">
-      <p className="crumb"><Link href="/course">How AI works</Link> / Chapter {c.number}</p>
-      <h1>{c.title}</h1>
+      <p className="crumb"><Link href={href("/course")}>{m.header.course}</Link> / {fill(m.header.chapter, { n: c.number })}</p>
+      <h1>{text.title}</h1>
       <p className="lede">{lede}</p>
+      {locale !== "en" && <p className="small muted draft-note"><Rich text={m.notes.draft} /></p>}
       <section className="card minute stack tight" aria-labelledby="minute-h">
-        <p className="label" id="minute-h">The one-minute version</p>
-        <ul>{c.points.map((pt) => <li key={pt}>{pt}</li>)}</ul>
-        <p className="tiny muted">About {c.minutes} minutes for the whole chapter. Stop whenever you like; your place is kept.</p>
+        <p className="label" id="minute-h">{m.header.minute}</p>
+        <ul>{text.points.map((pt) => <li key={pt}>{pt}</li>)}</ul>
+        <p className="tiny muted">{fill(m.header.time, { m: c.minutes })}</p>
       </section>
       <details className="card stack tight">
         <summary className="row" style={{ cursor: "pointer" }}>
-          <b>Things to try in this chapter</b>
+          <b>{m.header.tries}</b>
           <span className="progress-dots" aria-hidden="true">{c.tries.map((t) => <i key={t.id} className={done.includes(t.id) ? "on" : ""} />)}</span>
-          <span className="small muted num">{n} of {c.tries.length} done</span>
+          <span className="small muted num">{fill(m.header.done, { n, total: c.tries.length })}</span>
         </summary>
         <ul className="tries" style={{ marginTop: 12 }}>
           {c.tries.map((t) => (
             <li key={t.id} className={done.includes(t.id) ? "done" : ""}>
               <span className="tick" aria-hidden="true">✓</span>
-              <span>{t.text}{done.includes(t.id) && <span className="sr-only"> (done)</span>}</span>
+              <span>{text.tries[t.id] ?? t.text}{done.includes(t.id) && <span className="sr-only"> {m.header.doneMark}</span>}</span>
             </li>
           ))}
         </ul>
-        <p className="tiny muted">Saved in this browser only.</p>
+        <p className="tiny muted">{m.header.saved}</p>
       </details>
     </header>
   );
@@ -66,8 +81,9 @@ export function Prose({ children }: { children: ReactNode }) {
 }
 
 export function Glossary({ words }: { words: [string, string][] }) {
+  const m = useCommon();
   return (
-    <Section id="words" title="Words you now know">
+    <Section id="words" title={m.glossary.title}>
       <dl className="glossary card">
         {words.map(([w, d]) => <div key={w} style={{ display: "contents" }}><dt>{w}</dt><dd>{d}</dd></div>)}
       </dl>
@@ -80,31 +96,32 @@ type Problem = { id: string; name: string; definition: string; label: string; so
 
 /** The chapter's ending: open problems from the live map, each tied to what the reader just saw. */
 export function Frontier({ items, intro }: { items: { id: string; saw: string }[]; intro?: string }) {
+  const m = useCommon();
+  const locale = useLocale();
   return (
-    <Section id="frontier" kicker="Today’s frontier" title="Where this still breaks today">
-      <p className="lede">
-        {intro ?? "What you just saw is still unsolved in the largest AI systems."} These come from our live map of open problems, which
-        updates as new research papers come out.
-      </p>
+    <Section id="frontier" kicker={m.frontier.kicker} title={m.frontier.title}>
+      <p className="lede">{intro ?? m.frontier.intro} {m.frontier.source}</p>
+      {locale !== "en" && <p className="small muted">{m.frontier.english}</p>}
       <div className="stack">{items.map((f) => <FrontierCard key={f.id} id={f.id} saw={f.saw} />)}</div>
     </Section>
   );
 }
 
 function FrontierCard({ id, saw }: { id: string; saw: string }) {
+  const m = useCommon();
   const { data, error, loading } = useApi<Problem>(`/frontier/problems/${id}`);
-  if (loading && !data) return <div className="card"><Loading label="Loading an open problem" /></div>;
+  if (loading && !data) return <div className="card"><Loading label={m.frontier.loading} /></div>;
   if (error || !data) return null; // the chapter stands on its own if the map is unavailable
   const quote = [...data.evidence].sort((a, b) => Number(a.type === "result") - Number(b.type === "result"))[0];
   return (
     <div className="card stack tight">
       <div className="row between top">
-        <h3><Link href={`/frontier/${data.id}`}>{data.name}</Link></h3>
-        <EpistemicBadge label={data.label} />
+        <h3 lang="en"><Link href={`/frontier/${data.id}`}>{data.name}</Link></h3>
+        <span lang="en"><EpistemicBadge label={data.label} /></span>
       </div>
       <p className="saw small">{saw}</p>
       {quote ? (
-        <blockquote className="quote">
+        <blockquote className="quote" lang="en">
           &ldquo;{quote.text}&rdquo;
           <br />
           <span className="tiny">
@@ -113,11 +130,11 @@ function FrontierCard({ id, saw }: { id: string; saw: string }) {
           </span>
         </blockquote>
       ) : (
-        <p className="tiny muted">No research papers on this are on the map yet, so here is only the definition: {data.definition}</p>
+        <p className="tiny muted">{fill(m.frontier.noPapers, { definition: data.definition })}</p>
       )}
       <p className="tiny muted">
-        {data.sources ? <>{data.sources} paper{data.sources === 1 ? "" : "s"} so far · </> : null}
-        <Link href={`/frontier/${data.id}`}>See the problem and small projects to start with</Link>
+        {data.sources ? <>{data.sources === 1 ? m.frontier.paper : fill(m.frontier.papers, { n: data.sources })} · </> : null}
+        <Link href={`/frontier/${data.id}`}>{m.frontier.see}</Link>
       </p>
     </div>
   );
@@ -126,44 +143,52 @@ function FrontierCard({ id, saw }: { id: string; saw: string }) {
 /** Starter kit (when there is one) and the way on to the next chapter. */
 export function ChapterEnd({ id, kitText }: { id: string; kitText?: ReactNode }) {
   const { store } = useStore();
+  const m = useCommon();
+  const course = useCourseText();
+  const href = useHref();
   const c = getChapter(id);
   // A reader who picked a route on the home page follows it; everyone else goes through the chapters in order.
   const r = getRoute(store.route);
   const onRoute = nextOnRoute(r, id);
   const next = onRoute === undefined ? nextChapter(id) : onRoute;
   const routeDone = r !== null && onRoute === null;
+  const nextText = next ? course.chapter(next.id) : null;
+  const title = c.kit ? fill(m.end.titleKit, { n: c.kit }) : routeDone ? m.end.titleRouteDone : m.end.titleNext;
   return (
-    <Section id="next" kicker={c.kit ? "Run it yourself" : "What next"} title={c.kit ? `Starter kit ${c.kit}: this, on your computer` : routeDone ? "You’ve finished your route" : "Keep going"}>
+    <Section id="next" kicker={c.kit ? m.end.kickerKit : m.end.kickerNext} title={title}>
       <div className="card accent stack tight">
         {c.kit && kitText && <p>{kitText}</p>}
-        {next && <p>Next: <b>Chapter {next.number}, {next.title}.</b> {next.blurb}</p>}
-        {routeDone && <p>That was the last chapter on “{r.title}”. There is more whenever you want it.</p>}
-        {!next && !routeDone && <p>That’s the whole course so far. See what you can work on, or try breaking the practice AI.</p>}
+        {next && nextText && <p><Rich text={m.end.next} vars={{ n: next.number, title: nextText.title, blurb: nextText.blurb }} /></p>}
+        {routeDone && <p>{fill(m.end.routeDone, { route: course.route(r.id).title })}</p>}
+        {!next && !routeDone && <p>{m.end.courseDone}</p>}
         <div className="row">
-          {c.kit && <Link className="btn" href="/kits/network-from-scratch">Get starter kit {c.kit}</Link>}
-          {next ? (
-            <Link className={`btn ${c.kit ? "secondary" : ""}`} href={`/course/${next.id}`}>Chapter {next.number}: {next.title}</Link>
+          {c.kit && <Link className="btn" href="/kits/network-from-scratch">{fill(m.end.getKit, { n: c.kit })}</Link>}
+          {next && nextText ? (
+            <Link className={`btn ${c.kit ? "secondary" : ""}`} href={href(`/course/${next.id}`)}>{fill(m.end.chapterBtn, { n: next.number, title: nextText.title })}</Link>
           ) : routeDone ? (
-            <Link className={`btn ${c.kit ? "secondary" : ""}`} href={r.then.href}>{r.then.label}</Link>
+            <Link className={`btn ${c.kit ? "secondary" : ""}`} href={href(r.then.href)}>{course.route(r.id).then}</Link>
           ) : (
-            <Link className="btn" href="/explore">Go deeper</Link>
+            <Link className="btn" href="/explore">{m.end.deeper}</Link>
           )}
-          <Link className="btn quiet" href="/course">All chapters</Link>
+          <Link className="btn quiet" href={href("/course")}>{m.end.all}</Link>
         </div>
-        <p className="small row" style={{ gap: 8 }}>
-          <span className="muted">Know someone who should read this?</span>
-          <ShareButton title={`${c.title} · Frontier Path`} text={c.blurb} path={`/course/${c.id}`} />
-        </p>
+        <ShareRow title={course.chapter(id).title} path={href(`/course/${c.id}`)} />
       </div>
     </Section>
   );
 }
 
-/** Share a page through the phone's own share sheet, or copy the link where there isn't one. */
-export function ShareButton({ title, text, path }: { title: string; text: string; path: string }) {
+/**
+ * Ways to pass a page on: the phone's own share sheet (or copy the link where there isn't one), plus WhatsApp and
+ * LinkedIn, the two places this audience shares most. The link keeps the reader's language.
+ */
+export function ShareRow({ title, path }: { title: string; path: string }) {
+  const m = useCommon();
   const [copied, setCopied] = useState(false);
+  const text = fill(m.end.shareText, { title });
+  const full = () => new URL(path, window.location.origin).toString();
   async function share() {
-    const url = new URL(path, window.location.origin).toString();
+    const url = full();
     try {
       if (navigator.share) return await navigator.share({ title, text, url });
       await navigator.clipboard.writeText(url);
@@ -173,15 +198,23 @@ export function ShareButton({ title, text, path }: { title: string; text: string
       /* the visitor closed the share sheet */
     }
   }
-  return <button className="btn secondary sm" onClick={share}>{copied ? "Link copied" : "Share this chapter"}</button>;
+  const open = (to: (url: string) => string) => window.open(to(full()), "_blank", "noopener,noreferrer");
+  return (
+    <p className="small row share" style={{ gap: 8 }}>
+      <span className="muted">{m.end.who}</span>
+      <button className="btn secondary sm" onClick={share}>{copied ? m.end.copied : m.end.share}</button>
+      <button className="btn quiet sm" onClick={() => open((u) => `https://wa.me/?text=${encodeURIComponent(`${text} ${u}`)}`)}>WhatsApp</button>
+      <button className="btn quiet sm" onClick={() => open((u) => `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(u)}`)}>LinkedIn</button>
+    </p>
+  );
 }
 
 /** The id and title a step is known by, so links like #next open the right step and "Next" can say where it leads. */
-function stepInfo(el: ReactNode): { id: string | null; title: string } {
+function stepInfo(el: ReactNode, m: (typeof COMMON)["en"]): { id: string | null; title: string } {
   if (!isValidElement(el)) return { id: null, title: "" };
-  if (el.type === Glossary) return { id: "words", title: "Words you now know" };
-  if (el.type === Frontier) return { id: "frontier", title: "Where this still breaks today" };
-  if (el.type === ChapterEnd) return { id: "next", title: "What next" };
+  if (el.type === Glossary) return { id: "words", title: m.glossary.title };
+  if (el.type === Frontier) return { id: "frontier", title: m.frontier.title };
+  if (el.type === ChapterEnd) return { id: "next", title: m.end.kickerNext };
   const p = (el as ReactElement<{ id?: string; title?: string }>).props;
   return { id: typeof p.id === "string" ? p.id : null, title: typeof p.title === "string" ? p.title : "" };
 }
@@ -192,7 +225,8 @@ function stepInfo(el: ReactNode): { id: string | null; title: string } {
  */
 export function ChapterSteps({ children }: { children: ReactNode }) {
   const [head, ...steps] = Children.toArray(children);
-  const info = steps.map(stepInfo);
+  const m = useCommon();
+  const info = steps.map((el) => stepInfo(el, m));
   const { store, ready } = useStore();
   const all = ready && store.reading === "all";
   const [at, setAt] = useState(0);
@@ -223,23 +257,23 @@ export function ChapterSteps({ children }: { children: ReactNode }) {
       {head}
       <div className="stepbar" ref={bar}>
         {all ? (
-          <span className="small muted">The whole chapter, on one page</span>
+          <span className="small muted">{m.steps.whole}</span>
         ) : (
-          <span className="small" aria-live="polite"><b>Step {i + 1} of {steps.length}</b>{info[i].title ? <span className="muted"> · {info[i].title}</span> : null}</span>
+          <span className="small" aria-live="polite"><b>{fill(m.steps.step, { i: i + 1, n: steps.length })}</b>{info[i].title ? <span className="muted"> · {info[i].title}</span> : null}</span>
         )}
         <span className="row" style={{ gap: 8 }}>
-          <Listen key={all ? "all" : i} target={body} label={all ? "Listen to the chapter" : "Listen to this step"} />
-          <button className="btn quiet sm" onClick={() => setReading(all ? "steps" : "all")}>{all ? "Show one step at a time" : "Show it all on one page"}</button>
+          <Listen key={all ? "all" : i} target={body} label={all ? m.steps.listenAll : m.steps.listenStep} words={m.listen} />
+          <button className="btn quiet sm" onClick={() => setReading(all ? "steps" : "all")}>{all ? m.steps.showSteps : m.steps.showAll}</button>
         </span>
-        {!all && <div className="bar" role="img" aria-label={`Step ${i + 1} of ${steps.length}`}><i style={{ width: `${((i + 1) / steps.length) * 100}%` }} /></div>}
+        {!all && <div className="bar" role="img" aria-label={fill(m.steps.step, { i: i + 1, n: steps.length })}><i style={{ width: `${((i + 1) / steps.length) * 100}%` }} /></div>}
       </div>
       <div ref={body} className="stack loose">
         {all ? steps : <div key={i} className="step">{steps[i]}</div>}
       </div>
       {!all && (
-        <nav className="row between stepnav" aria-label="Steps in this chapter">
-          {i > 0 ? <button className="btn secondary" onClick={() => go(i - 1)}>Back</button> : <span />}
-          {i < steps.length - 1 && <button className="btn" onClick={() => go(i + 1)}>Next{info[i + 1].title ? `: ${info[i + 1].title}` : ""}</button>}
+        <nav className="row between stepnav" aria-label={m.steps.nav}>
+          {i > 0 ? <button className="btn secondary" onClick={() => go(i - 1)}>{m.steps.back}</button> : <span />}
+          {i < steps.length - 1 && <button className="btn" onClick={() => go(i + 1)}>{info[i + 1].title ? fill(m.steps.nextTitled, { title: info[i + 1].title }) : m.steps.next}</button>}
         </nav>
       )}
     </article>
@@ -247,13 +281,15 @@ export function ChapterSteps({ children }: { children: ReactNode }) {
 }
 
 /** A copy button that says when it worked. */
-export function CopyButton({ text, label = "Copy", onCopied }: { text: string; label?: string; onCopied?: () => void }) {
+export function CopyButton({ text, label, onCopied }: { text: string; label?: string; onCopied?: () => void }) {
+  const m = useCommon();
+  const [copied, setCopied] = useState(false);
   return (
-    <button className="btn secondary sm" onClick={async (e) => {
-      const b = e.currentTarget;
-      try { await navigator.clipboard.writeText(text); b.textContent = "Copied"; } catch { b.textContent = "Select and copy the text"; }
+    <button className="btn secondary sm" onClick={async () => {
+      try { await navigator.clipboard.writeText(text); } catch { /* clipboard blocked: the text is on the page to select */ }
+      setCopied(true);
       onCopied?.();
-      setTimeout(() => { b.textContent = label; }, 1800);
-    }}>{label}</button>
+      setTimeout(() => setCopied(false), 1800);
+    }}>{copied ? m.copy.copied : label ?? m.copy.copy}</button>
   );
 }

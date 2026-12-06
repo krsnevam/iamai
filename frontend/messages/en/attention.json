@@ -1,0 +1,57 @@
+{
+  "lede": "Words change meaning depending on the words around them. The idea that made today's AI possible, called attention, is a way for every word to look at the others and decide which ones matter for it.",
+  "look": {
+    "kicker": "1 · Looking around",
+    "title": "Which words matter?",
+    "read": "Read: “The animal didn't cross the street because it was too tired.” You know at once that *it* is the animal. Change one word, “too wide”, and *it* becomes the street. Older systems read one word at a time and often lost track. Attention lets each word ask every other word “are you relevant to me?” and mix in the answers.",
+    "try": "**Try it: switch the one word that changes, and watch where the highlighted word looks.** Darker means more attention.",
+    "change": "Change one word",
+    "handSet": "We set these numbers by hand to show the idea clearly. A real model works them out itself, and has dozens of these patterns running side by side in every layer.",
+    "shift": "After looking, each word's place on the meaning map from chapter 2 shifts towards what it attended to. *Bank* next to *river* moves towards “riverside”; next to *money*, towards “finance”. Stack dozens of these looking-and-shifting layers and you get a **transformer**, the T in ChatGPT."
+  },
+  "examples": {
+    "it-flip": {
+      "title": "What is “it”?",
+      "variants": [
+        { "swap": "too tired", "meaning": "“it” = the animal", "gloss": "The animal didn't cross the street because it was too tired." },
+        { "swap": "too wide", "meaning": "“it” = the street", "gloss": "The animal didn't cross the street because it was too wide." }
+      ]
+    },
+    "bank": {
+      "title": "Which bank?",
+      "variants": [
+        { "swap": "…of the river", "meaning": "bank = the side of a river", "gloss": "I sat on the bank of the river and watched the water." },
+        { "swap": "…my money", "meaning": "bank = a place for money", "gloss": "I paid my money into the bank and asked for a receipt." }
+      ]
+    },
+    "trophy": {
+      "title": "The trophy and the suitcase",
+      "variants": [
+        { "swap": "too big", "meaning": "“it” = the trophy", "gloss": "The trophy didn't fit in the suitcase because it was too big." },
+        { "swap": "too small", "meaning": "“it” = the suitcase", "gloss": "The trophy didn't fit in the suitcase because it was too small." }
+      ]
+    }
+  },
+  "long": {
+    "kicker": "2 · Very long texts",
+    "title": "Lost in the middle",
+    "shared": "Attention is shared out. The longer the text, the more words compete for it. Researchers found that models use facts at the start and end of a long text well, but often miss facts buried in the middle.",
+    "try": "**Try it: make the document longer and see how well a fact in each position gets used.**",
+    "length": "Document length:",
+    "page": "page",
+    "pages": "pages",
+    "spots": ["start", "early", "middle", "late", "end"],
+    "chartLabel": "How well a fact gets used, by where it sits: {list}",
+    "caption": "How well the model uses one fact, depending on where in the document it sits. Illustrative numbers that follow the pattern found in research; real figures vary a lot by model.",
+    "use": "This is useful when you use an assistant. Put the most important instruction at the start or the end of your message, not in the middle of a long paste, and start a fresh conversation when a chat has gone on for a long time. There's more on this in chapter 7."
+  },
+  "glossary": [
+    { "word": "Attention", "meaning": "Each word scores how relevant every other word is, then takes in more of the relevant ones." },
+    { "word": "Transformer", "meaning": "A network built from many layers of attention. Almost every modern language model is one." },
+    { "word": "Context window", "meaning": "How much text the model can attend to at once." }
+  ],
+  "frontier": {
+    "mechanistic-interpretability": "We drew these attention patterns by hand. In a real model there are thousands of them across many layers, and working out what each one does, and how they combine into an answer, is an open research field.",
+    "faithful-explanations": "Where a model “looks” is not the same as why it answered. When a model explains its reasoning, that explanation may not match what actually happened inside it."
+  }
+}

@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
+import { chapterMetadata } from "@/lib/chapter-meta";
 import { ChapterView } from "./ChapterView";
 
-export const metadata: Metadata = { title: "Getting the best out of AI assistants" };
+export const metadata = chapterMetadata("en", "using-ai-well");
 
 export default function Page() {
   return <ChapterView />;

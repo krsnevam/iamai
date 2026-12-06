@@ -1,0 +1,52 @@
+{
+  "lede": "A computer can only do sums. So before any AI can read a single word, the word has to become numbers. How that is done explains a lot: why AI is better in English, why it struggles to count letters, and how it can tell that a puppy is like a dog.",
+  "pieces": {
+    "kicker": "1 · Chopping text into pieces",
+    "title": "Text becomes pieces",
+    "intro": "First, text is chopped into pieces called **tokens**. Common words stay whole. Rarer words are split into parts the model has seen before, like *un · believ · ably*. Each piece gets a number, and from then on the model only ever sees the numbers.",
+    "try": "**Try it: type something.** Then try a sentence in another language, such as *Habari ya asubuhi, rafiki yangu*.",
+    "after": "Our chopper uses a small built-in list of English pieces. Real ones learn tens of thousands of pieces from huge amounts of text, but the effect is the same. Text in languages that are rare online gets cut into many more pieces, so it costs more, fits less into the model's memory, and the model has seen far less of it. It also explains a famous blind spot: asked how many r's are in “strawberry”, a model sees pieces like *straw · berry*, not letters.",
+    "yourText": "Your text",
+    "piecesLabel": "The pieces",
+    "countOne": "{words} word → {pieces} pieces",
+    "countMany": "{words} words → {pieces} pieces",
+    "perWord": "{ratio} pieces per word",
+    "perWordExpensive": "{ratio} pieces per word: expensive",
+    "perWordCheap": "{ratio} pieces per word: cheap"
+  },
+  "map": {
+    "kicker": "2 · Meaning as a place",
+    "title": "A map of meanings",
+    "intro": "A number on its own says nothing about meaning. So each piece is also given a **place on a map**. Words used in similar sentences end up close together. Nobody draws this map by hand; the model works it out while learning to predict text, because “puppy” and “dog” turn up in the same kinds of sentences.",
+    "try": "**Try it: click a word to see its nearest neighbours.** Try three different words.",
+    "after": "Real maps have hundreds or thousands of directions, not two, so words can be close in one sense (both animals) and far in another (wild or tame). We have flattened it to two so you can see it. These places are called **embeddings**.",
+    "label": "Map of word meanings",
+    "closest": "Closest to **{word}**:",
+    "apart": "({d} apart)",
+    "hint": "Click any word."
+  },
+  "sums": {
+    "kicker": "3 · Directions mean something",
+    "title": "Doing sums with words",
+    "intro": "Because words are places, you can do sums with them. Moving from *man* to *woman* is a direction on the map. Start at *king*, move the same way, and you land on *queen*. Here is a tiny map with just four directions, each with a name, so you can see why it works.",
+    "try": "**Try it: work out king − man + woman.** Then look for a sum that lands where no word exists.",
+    "after": "The same trick shows a problem. The map is learned from what people wrote, so it absorbs their habits. A well-known 2016 study found that in a widely used map, *computer programmer − man + woman* landed near *homemaker*. Nobody wrote that rule in. It came from the text.",
+    "startAt": "Start at",
+    "minus": "minus",
+    "plus": "plus",
+    "noWord": "no word here (nearest: {word})",
+    "word": "word",
+    "dims": ["royal", "female", "grown-up", "horse"],
+    "result": "= result",
+    "hole": "The sum points somewhere no word in this little map lives. Real maps have holes like this too, and models still have to say something there."
+  },
+  "glossary": [
+    { "word": "Token", "text": "A piece of text, a whole word or part of one. Models read and write tokens, not letters." },
+    { "word": "Embedding", "text": "A word’s place on the meaning map: a list of numbers." },
+    { "word": "Direction", "text": "A way of moving on the map that means something, like from male to female." }
+  ],
+  "frontier": {
+    "low-resource-languages": "Your sentence in another language broke into far more pieces. Most of the world’s 7,000 languages have little text online, so models know them less well and charge more to use them.",
+    "cultural-bias": "The map learns from what people wrote, habits included. Whose writing fills the training data decides whose view of the world the model takes as normal."
+  }
+}

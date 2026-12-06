@@ -1,0 +1,44 @@
+{
+  "lede": "ChatGPT, Claude and Gemini all do one thing over and over: guess the next word. That sounds too simple to write an essay or answer a question, so in this chapter you will build a word-guesser yourself, from a few nursery rhymes, and find out how far guessing goes.",
+  "guess": {
+    "kicker": "1 · The guessing game",
+    "title": "What comes next?",
+    "rhyme": "If I say “Twinkle twinkle little”, you already know the next word. You have heard the rhyme so often that one word follows the others. A computer can learn the same thing just by counting: in all the text it has read, which word came after these ones, and how often?",
+    "try": "We have fed this guesser 13 nursery rhymes. **Try it: click its guesses to write a sentence.** The bars show how likely it thinks each next word is.",
+    "context": "It looks back at the last two words to make its guess. That's its **context**. A large model does the same, but instead of a table of counts it uses a huge network like the one in chapter 1, trained on a large share of the public internet, and its context can be a whole book. That is how it can “answer” you: your question is the start of the text, and the answer is the most fitting continuation."
+  },
+  "creative": {
+    "kicker": "2 · Creativity",
+    "title": "Always pick the favourite?",
+    "dice": "If the model always takes its top guess, it says the same thing every time. So it rolls a weighted dice instead. A setting usually called **temperature** decides how much it favours the top guess. We call it creativity here.",
+    "try": "**Try it: generate with creativity right down, then right up.** Then set it to look back 3 words instead of 1 and see what happens.",
+    "result": "Low creativity gets stuck repeating its favourite phrases. High creativity jumbles things together. Looking back further makes it sound better, but with so little to learn from it simply **copies its training text word for word**. That is one reason large models can repeat passages from books or articles, and why it is hard to tell whether a model has really learned to answer test questions or has simply seen the answers before."
+  },
+  "generator": {
+    "creativity": "Creativity (temperature):",
+    "safe": "plays it safe",
+    "balanced": "balanced",
+    "wild": "anything goes",
+    "looksBack": "Looks back",
+    "looksBackGroup": "How many words it looks back",
+    "word": "{n} word",
+    "words": "{n} words",
+    "generate": "Generate",
+    "fromRhymes": "Learning from: 13 nursery rhymes",
+    "fromOwn": "Learning from: your text",
+    "copied": "These {n} words in a row are copied exactly from what it learned:",
+    "teach": "Teach it your own text",
+    "paste": "Paste at least 30 words: a song, a recipe, a few emails. It stays in your browser.",
+    "more": "{n} more words needed."
+  },
+  "glossary": [
+    { "word": "Language model", "meaning": "A program that guesses the next word (strictly, the next token) given the words so far." },
+    { "word": "Context", "meaning": "The words the model can see when it makes its guess. In large models, up to a whole book or more." },
+    { "word": "Temperature", "meaning": "How adventurous its picks are. Low: always the favourite. High: anything goes." },
+    { "word": "Memorisation", "meaning": "Repeating training text word for word instead of making something new." }
+  ],
+  "frontier": {
+    "contamination-resistant-eval": "Looking back 3 words, your model copied rhymes word for word. Large models have read so much of the internet that test questions are often in their training text, so a high score may just mean they have seen the answers.",
+    "compositional-generalization": "Your guesser could only stitch together runs of words it had seen. Large models are far better, but still struggle to reliably combine familiar pieces in ways they have never seen."
+  }
+}

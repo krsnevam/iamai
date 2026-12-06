@@ -1,0 +1,180 @@
+{
+  "lede": "AI can now copy a voice from a few seconds of audio, make a convincing video of anyone, and write a perfect email in any style. This chapter is about protecting yourself and the people you love, and about reading AI news without being fooled by it.",
+  "scams": {
+    "kicker": "1 · What would you do?",
+    "title": "Five everyday situations",
+    "try": "**Try it: choose what you would do in each situation.**",
+    "groupLabel": "What would you do: {title}",
+    "best": "Best choice.",
+    "wrong": "Think again.",
+    "pattern": "The pattern: the old warning signs (a strange voice, bad spelling, a blurry photo) no longer work. What still works is **checking through a channel you already trust**, and slowing down whenever something is urgent, secret, or about money.",
+    "scenarios": [
+      {
+        "title": "The phone call",
+        "story": "Your phone rings. It’s your son’s voice, crying: he’s been in an accident, needs £900 right now, and begs you not to tell anyone.",
+        "options": [
+          {
+            "text": "Send the money quickly. It’s definitely his voice.",
+            "why": "A few seconds of someone’s voice from a video online is enough to copy it. A familiar voice is no longer proof."
+          },
+          {
+            "text": "Ask him something only he would know, like his birthday.",
+            "why": "Better, but birthdays and family details are often findable online. Scammers research their targets."
+          },
+          {
+            "text": "Hang up and call him back on the number you already have, or ask for your family’s safe word.",
+            "why": "Calling back on a number you know defeats the scam. Urgency and secrecy are the warning signs, whatever the voice sounds like."
+          }
+        ]
+      },
+      {
+        "title": "The video",
+        "story": "A video of a well-known TV presenter recommends an investment app that “doubles your money in 30 days”. It looks and sounds exactly like them.",
+        "options": [
+          {
+            "text": "It must be real: you can see them saying it.",
+            "why": "Realistic fake videos of public figures are now cheap to make, and investment scams use them heavily."
+          },
+          {
+            "text": "Treat it as fake. Check the person’s official channels and never invest through a link in an advert.",
+            "why": "Promises of guaranteed fast returns are a scam sign on their own. A famous face adds nothing."
+          },
+          {
+            "text": "Look closely for glitches around the mouth.",
+            "why": "Sometimes there are glitches, but good fakes have none. Don’t rely on spotting them."
+          }
+        ]
+      },
+      {
+        "title": "The email",
+        "story": "An email from “your bank” is perfectly written, uses your name, and asks you to confirm your details through a link because of “unusual activity”.",
+        "options": [
+          {
+            "text": "No typos and it knows my name, so it’s genuine.",
+            "why": "AI writes flawless, personalised emails in seconds. Good spelling no longer means it’s real."
+          },
+          {
+            "text": "Don’t click. Open your banking app or type the bank’s address yourself to check.",
+            "why": "Go in through a door you know. Banks never mind you checking this way."
+          },
+          {
+            "text": "Reply and ask if it’s real.",
+            "why": "The scammer will happily say yes."
+          }
+        ]
+      },
+      {
+        "title": "The reviews",
+        "story": "A product has 2,000 five-star reviews. Most were posted in the same fortnight and sound oddly similar.",
+        "options": [
+          {
+            "text": "2,000 people can’t be wrong.",
+            "why": "Fake reviews can now be written by the thousand, each slightly different."
+          },
+          {
+            "text": "Be sceptical. Look for detailed reviews with photos, mixed ratings, and independent reviews elsewhere.",
+            "why": "Sudden bursts, similar wording and no criticism at all are warning signs."
+          },
+          {
+            "text": "Ask an AI chatbot whether the reviews are fake.",
+            "why": "It can point out patterns, but it can’t reliably tell real from fake either."
+          }
+        ]
+      },
+      {
+        "title": "The photo",
+        "story": "A dramatic photo of a disaster is spreading fast on social media, with angry comments.",
+        "options": [
+          {
+            "text": "Share it to warn people.",
+            "why": "Outrage spreads faster than checks. Wait until you know."
+          },
+          {
+            "text": "Check whether trusted news organisations are reporting it, and search for where the image first appeared.",
+            "why": "Real events get reported by several reliable sources. A reverse image search often shows an image is old, from elsewhere, or made up."
+          },
+          {
+            "text": "Use an AI detector website.",
+            "why": "Detectors are often wrong in both directions. Treat their verdict as a hint at most."
+          }
+        ]
+      }
+    ]
+  },
+  "plan": {
+    "kicker": "2 · Make a plan",
+    "title": "A family safety plan",
+    "intro": "Older relatives are targeted most. Copy this, fill in the blank together, and stick it on the fridge.",
+    "cardTitle": "Family plan",
+    "lines": [
+      "Our family AI-safety plan",
+      "1. Our safe word is: ________ (never post it online).",
+      "2. If anyone calls asking for money in a hurry, even with a familiar voice, hang up and call back on a number we already have.",
+      "3. We never move money, share codes or click links because a message says it’s urgent.",
+      "4. We check surprising news with two trusted sources before sharing.",
+      "5. We turn on two-step login for email and banking.",
+      "6. If you’re unsure, ask someone in the family first. No one will be cross."
+    ]
+  },
+  "claims": {
+    "kicker": "3 · Reading the news",
+    "title": "Decoding big AI claims",
+    "intro": "Headlines about AI swing between miracle and doom. A few questions cut through most of them. **Try it: click each question to see what to look for.**",
+    "headlines": [
+      {
+        "text": "New AI beats doctors at diagnosing disease, study finds",
+        "questions": [
+          {
+            "q": "Which disease, and which test?",
+            "a": "Often it is one narrow task, such as spotting one condition in one type of scan, not diagnosis in general."
+          },
+          {
+            "q": "Compared with whom?",
+            "a": "Specialists, trainees, or doctors working without the patient’s history? The comparison changes what the result means."
+          },
+          {
+            "q": "Who ran the study?",
+            "a": "Was it independent, or the company selling the tool? Has it been checked by other researchers?"
+          },
+          {
+            "q": "Wrong how often, and which way?",
+            "a": "Missing a disease and raising a false alarm have very different costs. One accuracy number hides that."
+          },
+          {
+            "q": "In a lab or in real hospitals?",
+            "a": "Tools that shine on a tidy dataset often do worse with real patients, other machines and other hospitals."
+          }
+        ]
+      },
+      {
+        "text": "Company’s new AI model scores 92% on a top reasoning benchmark",
+        "questions": [
+          {
+            "q": "What does the test actually measure?",
+            "a": "A benchmark is a fixed set of questions. A high score shows it is good at those questions, not at everything the name suggests."
+          },
+          {
+            "q": "Could it have seen the answers?",
+            "a": "Test questions leak onto the internet and into training data, as you saw in chapter 3. A score can be inflated by memorisation."
+          },
+          {
+            "q": "Who measured it?",
+            "a": "Companies often report their own scores, choosing settings that flatter them. Independent re-tests can differ."
+          },
+          {
+            "q": "Compared with what?",
+            "a": "92% sounds high. Is the test nearly maxed out by everyone? Is the improvement over the last model big or small?"
+          }
+        ]
+      }
+    ]
+  },
+  "frontier": {
+    "intro": "Some of these problems have no technical fix yet.",
+    "saw": {
+      "synthetic-media-provenance": "You couldn’t trust your eyes or ears in these situations. Reliably labelling or detecting AI-made images, audio and video is still unsolved.",
+      "misuse-safeguards": "The same tools that help you write an email help scammers write thousands. Stopping misuse without blocking normal use is an open problem.",
+      "capability-measurement": "The 92% headline is only as good as the test behind it. Researchers are still working out how to measure what AI can really do."
+    }
+  }
+}

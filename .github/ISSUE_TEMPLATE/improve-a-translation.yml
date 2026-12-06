@@ -1,0 +1,36 @@
+name: Improve a translation
+description: A Hindi or Kannada sentence that is wrong, stiff, or not how people really say it.
+labels: ["translation"]
+body:
+  - type: dropdown
+    id: language
+    attributes:
+      label: Which language?
+      options:
+        - Hindi
+        - Kannada
+        - A language the site does not have yet
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where is it?
+      description: The page address, or the chapter and step.
+      placeholder: "Example: /hi/course/using-ai-well, step 3"
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: What it says now
+      description: Copy the sentence from the page.
+    validations:
+      required: true
+  - type: textarea
+    id: better
+    attributes:
+      label: What it should say
+      description: Your version, and a word on why if it is not obvious.
+    validations:
+      required: true

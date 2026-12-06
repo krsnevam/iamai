@@ -2,6 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
 import { makeDots, TinyNet, type Dataset, type Dot } from "@/lib/tinynet";
+import { useMessages } from "@/lib/i18n";
+import { fill } from "@/lib/locales";
+import en from "@/messages/en/how-a-machine-learns.json";
+import hi from "@/messages/hi/how-a-machine-learns.json";
+import kn from "@/messages/kn/how-a-machine-learns.json";
+
+const MESSAGES = { en, hi, kn };
 
 export type Stats = {
   mistakes: number; total: number; loss: number; steps: number; hidden: number; lr: number; dataset: Dataset | "mine";
@@ -11,7 +18,6 @@ export type Stats = {
 type Controls = { manual?: boolean; hidden?: boolean; rate?: boolean; draw?: boolean; zoom?: boolean; datasets?: Dataset[] };
 
 const RATES = [0.03, 0.1, 0.3, 1, 3, 10, 30, 100];
-const DATA_LABEL: Record<Dataset, string> = { blobs: "Two groups", ring: "Ring", xor: "Four corners", spiral: "Spiral" };
 const MAX_STEPS = 6000;
 const STEPS_PER_FRAME = 4;
 
@@ -81,6 +87,7 @@ export function Playground({ title, dataset = "blobs", n = 120, hidden = 0, lr =
   title: string; dataset?: Dataset; n?: number; hidden?: number; lr?: number; startLine?: { tilt: number; shift: number };
   controls?: Controls; onStats?: (s: Stats) => void;
 }) {
+  const t = useMessages(MESSAGES).play;
   const [sim] = useState(() => new Sim(dataset, n, hidden, lr, startLine));
   const [, setTick] = useState(0);
   const [running, setRunning] = useState(false);
@@ -222,7 +229,7 @@ export function Playground({ title, dataset = "blobs", n = 120, hidden = 0, lr =
   const onMove = (e: PointerEvent<HTMLCanvasElement>) => {
     const { x, y } = world(e);
     const p = sim.net.predict(x, y);
-    setProbe(`Here it says ${p > 0.5 ? "orange" : "blue"}, ${Math.round(Math.max(p, 1 - p) * 100)}% sure`);
+    setProbe(fill(t.probe, { colour: p > 0.5 ? t.colours.orange : t.colours.blue, percent: Math.round(Math.max(p, 1 - p) * 100) }));
   };
   const onDown = (e: PointerEvent<HTMLCanvasElement>) => {
     if (!controls.draw) return onMove(e);
@@ -241,37 +248,37 @@ export function Playground({ title, dataset = "blobs", n = 120, hidden = 0, lr =
     <figure className="play card" aria-label={title}>
       <div className="play-board">
         <canvas ref={board} className="play-canvas" onPointerDown={onDown} onPointerMove={onMove} onPointerLeave={() => setProbe(null)}
-                role="img" aria-label={`${title}: ${s.total} dots, the network gets ${s.mistakes} wrong.`} />
-        <p className="tiny muted play-probe" aria-hidden="true">{probe ?? (controls.draw ? "Click the picture to add a dot." : "Point at the picture to see how sure it is.")}</p>
+                role="img" aria-label={fill(t.canvasLabel, { title, total: s.total, mistakes: s.mistakes })} />
+        <p className="tiny muted play-probe" aria-hidden="true">{probe ?? (controls.draw ? t.clickToAdd : t.pointToSee)}</p>
       </div>
       <div className="play-side stack">
         <dl className="play-stats">
-          <div><dt>Mistakes</dt><dd className={`num ${s.mistakes === 0 ? "good" : ""}`}>{s.mistakes}<span className="muted"> / {s.total}</span></dd></div>
-          <div><dt>Error score</dt><dd className="num">{s.loss.toFixed(3)}</dd></div>
-          <div><dt>Rounds</dt><dd className="num">{s.steps}</dd></div>
+          <div><dt>{t.mistakes}</dt><dd className={`num ${s.mistakes === 0 ? "good" : ""}`}>{s.mistakes}<span className="muted"> / {s.total}</span></dd></div>
+          <div><dt>{t.errorScore}</dt><dd className="num">{s.loss.toFixed(3)}</dd></div>
+          <div><dt>{t.rounds}</dt><dd className="num">{s.steps}</dd></div>
         </dl>
         <div>
           <canvas ref={chart} className="play-chart" aria-hidden="true" />
-          <p className="tiny muted">Error score over time. Down is better.</p>
+          <p className="tiny muted">{t.chartNote}</p>
         </div>
 
         <div className="row">
           <button className="btn" onClick={() => setRunning((r) => !r)} aria-pressed={running}>
-            {running ? "Pause" : s.steps ? "Keep learning" : "Let it learn"}
+            {running ? t.pause : s.steps ? t.keepLearning : t.letLearn}
           </button>
-          <button className="btn secondary" onClick={() => { setRunning(false); sim.restart(); redraw("reset"); }}>Start over</button>
+          <button className="btn secondary" onClick={() => { setRunning(false); sim.restart(); redraw("reset"); }}>{t.startOver}</button>
         </div>
 
         {controls.manual && line && (
           <fieldset className="play-group">
-            <legend className="label">Move the line yourself</legend>
+            <legend className="label">{t.moveLine}</legend>
             <label className="field small">
-              <span>Turn: <span className="num">{Math.round(line.tilt)}°</span></span>
+              <span>{t.turn} <span className="num">{Math.round(line.tilt)}°</span></span>
               <input type="range" min={-180} max={180} value={Math.round(line.tilt)} disabled={running}
                      onChange={(e) => { sim.net.setLine(Number(e.target.value), line.shift); redraw("hand"); }} />
             </label>
             <label className="field small">
-              <span>Slide: <span className="num">{line.shift.toFixed(2)}</span></span>
+              <span>{t.slide} <span className="num">{line.shift.toFixed(2)}</span></span>
               <input type="range" min={-1} max={1} step={0.01} value={Math.max(-1, Math.min(1, line.shift))} disabled={running}
                      onChange={(e) => { sim.net.setLine(line.tilt, Number(e.target.value)); redraw("hand"); }} />
             </label>
@@ -280,7 +287,7 @@ export function Playground({ title, dataset = "blobs", n = 120, hidden = 0, lr =
 
         {controls.hidden && (
           <label className="field small">
-            <span>Hidden neurons: <b className="num">{sim.hidden}</b> <span className="hint">{sim.hidden ? `${sim.net.knobs} knobs to learn` : "just one neuron: straight lines only"}</span></span>
+            <span>{t.hiddenNeurons} <b className="num">{sim.hidden}</b> <span className="hint">{sim.hidden ? fill(t.knobs, { n: sim.net.knobs }) : t.oneNeuron}</span></span>
             <input type="range" min={0} max={16} value={sim.hidden}
                    onChange={(e) => { sim.setHidden(Number(e.target.value)); redraw("reset"); }} />
           </label>
@@ -288,39 +295,39 @@ export function Playground({ title, dataset = "blobs", n = 120, hidden = 0, lr =
 
         {controls.rate && (
           <label className="field small">
-            <span>Step size (learning rate): <b className="num">{fmt(sim.lr)}</b> <span className="hint">{sim.lr >= 10 ? "huge steps" : sim.lr <= 0.1 ? "tiny steps" : "medium steps"}</span></span>
+            <span>{t.stepSize} <b className="num">{fmt(sim.lr)}</b> <span className="hint">{sim.lr >= 10 ? t.hugeSteps : sim.lr <= 0.1 ? t.tinySteps : t.mediumSteps}</span></span>
             <input type="range" min={0} max={RATES.length - 1} value={rateIdx}
                    onChange={(e) => { sim.setRate(RATES[Number(e.target.value)]); publish(); }} />
           </label>
         )}
 
         {controls.datasets && (
-          <div className="row" role="group" aria-label="Choose the dots">
+          <div className="row" role="group" aria-label={t.chooseDots}>
             {controls.datasets.map((d) => (
               <button key={d} className={`btn sm ${sim.dataset === d ? "" : "secondary"}`} aria-pressed={sim.dataset === d}
                       onClick={() => { sim.useData(d, d === "spiral" ? 200 : n); redraw("reset"); }}>
-                {DATA_LABEL[d]}
+                {t.datasets[d]}
               </button>
             ))}
           </div>
         )}
 
         {controls.draw && (
-          <div className="row" role="group" aria-label="Add dots">
-            <span className="small muted">Add:</span>
+          <div className="row" role="group" aria-label={t.addDots}>
+            <span className="small muted">{t.add}</span>
             <button className={`btn sm ${paint === 0 ? "" : "secondary"}`} aria-pressed={paint === 0} onClick={() => setPaint(0)}>
-              <i className="swatch a" aria-hidden="true" />Blue
+              <i className="swatch a" aria-hidden="true" />{t.blue}
             </button>
             <button className={`btn sm ${paint === 1 ? "" : "secondary"}`} aria-pressed={paint === 1} onClick={() => setPaint(1)}>
-              <i className="swatch b" aria-hidden="true" />Orange
+              <i className="swatch b" aria-hidden="true" />{t.orange}
             </button>
-            <button className="btn sm quiet" onClick={() => { sim.clearDots(); redraw("reset"); }}>Clear all</button>
+            <button className="btn sm quiet" onClick={() => { sim.clearDots(); redraw("reset"); }}>{t.clearAll}</button>
           </div>
         )}
 
         {controls.zoom && (
           <button className="btn secondary sm" aria-pressed={sim.zoomed} onClick={() => { sim.toggleZoom(); redraw(sim.source); }}>
-            {sim.zoomed ? "Zoom back in" : "Zoom out: look beyond the dots"}
+            {sim.zoomed ? t.zoomBackIn : t.zoomOut}
           </button>
         )}
       </div>

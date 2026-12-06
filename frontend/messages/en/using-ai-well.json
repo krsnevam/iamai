@@ -1,0 +1,157 @@
+{
+  "lede": "You don't need to know how AI works to use it well, but it helps. This chapter is practical: how to ask ChatGPT, Claude, Gemini or any other assistant for what you actually want, how to check what comes back, and what never to paste in.",
+  "idea": {
+    "kicker": "1 · The one big idea",
+    "title": "Talk to it like a clever new colleague",
+    "p1": "Imagine a very capable person who started working with you this morning. They know a lot about the world, but nothing about you, your situation or what you like. If you said “write an email to my landlord”, you would get something generic. If you told them what happened, what you want and how you usually write, you would get something you could send.",
+    "p2": "That is almost all of good “prompting”. The assistant is guessing the most fitting reply to what you wrote (chapter 3). The more of your situation it can see, the better its guess."
+  },
+  "build": {
+    "kicker": "2 · Try it",
+    "title": "Build a better request",
+    "lead": "**Pick a task, then switch on the ingredients one by one.** Watch the request grow and the reply improve.",
+    "note": "The replies are examples we wrote to show the difference, not live AI output. Try your request in your own assistant and compare.",
+    "chooseTask": "Choose a task",
+    "ingredientsLabel": "Ingredients",
+    "yourRequest": "Your request",
+    "count": "({n} of {total} ingredients)",
+    "copyRequest": "Copy request",
+    "typicalReply": "A typical reply",
+    "levels": ["Generic", "Better", "Ready to use"],
+    "ingredients": {
+      "context": { "name": "The situation", "help": "What’s going on, and anything it can’t guess." },
+      "goal": { "name": "What you want", "help": "The result you’re after, not just the topic." },
+      "audience": { "name": "Who it’s for", "help": "Who will read it, and what they already know." },
+      "format": { "name": "What it should look like", "help": "Length, layout, tone." },
+      "example": { "name": "An example", "help": "Something you like, to copy the style of." },
+      "avoid": { "name": "What to avoid", "help": "Things you don’t want." },
+      "questions": { "name": "Ask me first", "help": "Let it ask what it needs before it answers." }
+    },
+    "tasks": {
+      "email": {
+        "label": "An email to my landlord",
+        "bare": "Write an email to my landlord about the heater.",
+        "parts": {
+          "context": "I rent a flat. The heater has been broken for 9 days, I reported it by phone on the 3rd and nobody has come. It’s getting very cold at night.",
+          "goal": "I want a repair date this week, in writing.",
+          "audience": "My landlord is usually friendly but slow to reply.",
+          "format": "Keep it under 150 words, polite but firm, with a clear subject line.",
+          "example": "My usual tone is like: “Hi Sam, hope you’re well. Quick one about…”",
+          "avoid": "Don’t threaten legal action yet and don’t sound angry.",
+          "questions": "Before you write it, ask me anything you need to know."
+        },
+        "replies": [
+          "Dear Landlord,\n\nI am writing to inform you that the heater is not working. Please arrange for it to be fixed at your earliest convenience.\n\nKind regards,\n[Your name]",
+          "Subject: Heater still broken – repair needed this week\n\nDear Sam,\n\nThe heater in the flat has been broken for 9 days. I reported it by phone on the 3rd but nobody has come yet, and it’s getting very cold at night. Could you confirm a repair date this week?\n\nThanks,\n[Your name]",
+          "Subject: Heater broken for 9 days – can we fix a date this week?\n\nHi Sam, hope you’re well. Quick one about the heater: it’s now been broken for 9 days (I rang on the 3rd), and the nights are getting really cold.\n\nCould you reply with a repair date this week? Any weekday after 4pm works for me, or I can leave a key with my neighbour.\n\nThanks so much,\n[Your name]"
+        ]
+      },
+      "dinner": {
+        "label": "Plan a week of dinners",
+        "bare": "Plan dinners for the week.",
+        "parts": {
+          "context": "It’s me and two kids aged 7 and 10. One of them won’t eat anything spicy. We have about £50 for the week.",
+          "goal": "Five weekday dinners I can cook in 30 minutes, plus one shopping list.",
+          "audience": "I’m a beginner cook.",
+          "format": "A table with the day, the meal and the cooking time, then the shopping list grouped by supermarket aisle.",
+          "example": "We like things like pasta bake and fajitas.",
+          "avoid": "No fish, nothing spicy, nothing that needs special equipment.",
+          "questions": "Ask me a couple of questions first if that would help."
+        },
+        "replies": [
+          "Monday: Grilled salmon with quinoa\nTuesday: Thai green curry\nWednesday: Beef Wellington\nThursday: Vegetable stir-fry with tofu\nFriday: Homemade pizza\nSaturday: Lamb tagine\nSunday: Roast chicken",
+          "Monday: Pasta bake (30 min)\nTuesday: Chicken fajitas, mild (25 min)\nWednesday: Sausage and mash (30 min)\nThursday: Veggie fried rice (20 min)\nFriday: Homemade pizza on wraps (20 min)\n\nShopping list: pasta, cheese, chicken, peppers, wraps, sausages, potatoes, rice, frozen peas, eggs, passata.",
+          "Before I plan: does anyone avoid meat, and do you have an oven and a microwave?\n\n(After you answer, you get a table of five 30-minute, non-spicy dinners built around favourites like pasta bake and mild fajitas, reusing ingredients across the week to stay under £50, and a shopping list grouped into fruit and veg, meat, dairy, tins and dry goods, with rough prices.)"
+        ]
+      },
+      "learn": {
+        "label": "Understand something new",
+        "bare": "Explain pensions.",
+        "parts": {
+          "context": "I’m 34, I just started a job that offers a workplace pension, and I’ve never understood how pensions work.",
+          "goal": "I want to understand enough to decide whether to pay in more than the minimum.",
+          "audience": "Explain it to me as a complete beginner. I’m not good with financial words.",
+          "format": "Short paragraphs, one everyday example with numbers, then the three questions I should ask my employer.",
+          "example": "Explain it the way a patient friend would over coffee.",
+          "avoid": "Don’t tell me what to do with my money. Help me understand and know what to ask.",
+          "questions": "Check what you need to know about my situation first."
+        },
+        "replies": [
+          "A pension is a long-term savings vehicle, typically tax-advantaged, into which contributions are made during one’s working life, often with employer matching, invested in a portfolio of assets to provide income in retirement, either via a defined benefit or defined contribution arrangement…",
+          "A pension is a pot of money you build up while you work, to live on when you stop. With a workplace pension, a bit of each paycheque goes in, your employer usually adds some too, and the money is invested so it can grow. Questions to ask: How much does the employer add? Do they add more if I do? What are the fees?",
+          "Happy to help. Which country are you in? Pension rules differ a lot.\n\n(After you answer, you get a plain-English explanation: what a workplace pension is, why your employer’s top-up is like free money, a worked example of £100 a month growing over 30 years, and three questions for HR. No advice on what you should do.)"
+        ]
+      }
+    }
+  },
+  "spot": {
+    "kicker": "3 · Practice",
+    "title": "What’s missing?",
+    "lead": "**Each of these requests will get a poor answer. Pick what it is missing.**",
+    "group": "What is missing?",
+    "options": ["Who it’s for", "Details of the situation", "The thing itself", "What you’re trying to achieve"],
+    "items": [
+      { "prompt": "Summarise this.", "why": "Nothing was pasted in, so it would summarise something it imagines. Paste the text, or attach the file." },
+      { "prompt": "Write a speech for my sister’s wedding.", "why": "It doesn’t know your sister, a funny story or how long the speech should be, so you’d get something that could be about anyone." },
+      { "prompt": "Explain how vaccines work.", "why": "An explanation for a 10-year-old and one for a nursing student are very different. Say who it’s for." },
+      { "prompt": "Make my CV better.", "why": "Better for what? Say which job you’re applying for, and paste the advert so it can tailor the CV." }
+    ],
+    "yes": "Yes.",
+    "no": "Not quite, try again."
+  },
+  "habits": {
+    "kicker": "4 · Habits",
+    "title": "Six habits of people who get great results",
+    "items": [
+      { "title": "It’s a conversation, not a search box", "body": "The first answer is a draft. Tell it what to change.", "example": "“Shorter.” “Friendlier.” “Give me three different versions.”" },
+      { "title": "Let it interview you", "body": "When you’re not sure what to say, let it ask.", "example": "“Ask me questions one at a time until you have what you need.”" },
+      { "title": "Ask it to argue with you", "body": "Assistants tend to agree (chapter 5). Ask for the other side.", "example": "“What are the strongest arguments against my plan?”" },
+      { "title": "Use it as an editor, not just a writer", "body": "Your own words plus its feedback often beat its first draft.", "example": "“Here’s my draft. What would a tough editor change, and why?”" },
+      { "title": "Give it the source", "body": "It invents less when the answer is in front of it (chapter 6).", "example": "“Using only the letter below, explain what I need to do and by when.”" },
+      { "title": "Start fresh when it drifts", "body": "Long chats lose track of early details (chapter 4).", "example": "Open a new chat and paste a short summary of what matters." }
+    ]
+  },
+  "limits": {
+    "kicker": "5 · Know its limits",
+    "title": "What it’s bad at, and why",
+    "items": [
+      "**Facts that matter.** It can state false things confidently. Check names, numbers, quotes and sources ([chapter 6](/course/making-things-up)).",
+      "**Agreeing with you.** It tends to tell you what you want to hear. Ask for the other side ([chapter 5](/course/model-to-assistant)).",
+      "**Recent events.** It learned from text up to a certain date. Unless it searches the web, it may not know what happened since.",
+      "**Counting letters and some maths.** It reads pieces of words, not letters ([chapter 2](/course/words-as-numbers)). For sums that matter, ask it to show its working, or use a calculator.",
+      "**Very long chats and documents.** It can miss things in the middle ([chapter 4](/course/attention)). Put key instructions at the start or end.",
+      "**Knowing when it doesn’t know.** It rarely says “I'm not sure” on its own ([chapter 1](/course/how-a-machine-learns)). Ask: “How confident are you, and what would change your mind?”"
+    ]
+  },
+  "private": {
+    "kicker": "6 · Stay safe",
+    "title": "What not to paste in",
+    "items": [
+      "Passwords, PINs, bank or card numbers, and ID or passport numbers.",
+      "Other people's private information, such as medical details or messages they sent you, without their permission.",
+      "Confidential work material, unless your employer has approved the tool for it."
+    ],
+    "note": "Look in your assistant's settings for whether your chats can be used to train future models, and turn that off if you prefer. If an assistant can read your emails or web pages for you, remember that text in them can try to give it instructions. Check before it sends, buys or deletes anything."
+  },
+  "templates": {
+    "kicker": "7 · Take these with you",
+    "title": "Ready-made requests",
+    "lead": "Copy one, fill in the [brackets], and paste it into whichever assistant you use.",
+    "items": [
+      { "title": "Explain something to me", "text": "Explain [topic] to me. I’m a complete beginner and I want to understand it well enough to [why you need it]. Use everyday language and one real-life example. Then ask me two questions to check I understood." },
+      { "title": "Understand a letter or document", "text": "Below is a [letter / contract / report] I received. Using only what it says, tell me in plain language: what it’s about, what I need to do, and by when. List anything that is unclear or that I should ask about.\n\n[paste the text here, with names, account numbers and other private details removed]" },
+      { "title": "Draft a message", "text": "Help me write a [email / text / letter] to [who] about [what]. The situation: [details]. I want them to [the result you want]. Tone: [friendly / formal / firm]. Keep it under [number] words. Ask me anything you need first." },
+      { "title": "Help me decide", "text": "I’m deciding between [option A] and [option B]. What matters most to me: [your priorities]. My situation: [details]. Make a simple table comparing them on what matters to me, then tell me which questions I should answer before deciding. Don’t decide for me." },
+      { "title": "Practise a conversation", "text": "I have a [job interview / difficult conversation with someone] coming up about [topic]. Play the role of [the other person]. Ask me one question at a time and wait for my answer. After five questions, give me honest feedback on what I did well and what to improve." },
+      { "title": "Check my work", "text": "Here is my [essay / CV / plan]. It’s for [who] and the goal is [goal]. Be honest and specific: what are the three biggest weaknesses, and how would you fix each one? Don’t rewrite the whole thing.\n\n[paste your work here]" }
+    ]
+  },
+  "frontier": {
+    "intro": "Using AI well is partly up to you, and partly a set of problems nobody has solved yet.",
+    "saw": {
+      "overreliance": "The habits above keep your judgement switched on. Research is still working out how people can lean on AI without losing skills or missing its mistakes.",
+      "sycophancy-honesty": "You have to ask an assistant to disagree with you because it doesn’t do so reliably on its own. Fixing that is open research.",
+      "agent-security": "Assistants that read your email or browse the web can be tricked by hidden instructions in what they read. That is why you should check before letting one act for you."
+    }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "lede": "AI assistants sometimes state things that are false, calmly and in perfect sentences: fake quotes, invented studies, wrong dates. After the last five chapters you already know why. This chapter puts it together and shows you how to catch it.",
+  "spot": {
+    "kicker": "1 · Can you tell?",
+    "title": "Real or made up?",
+    "intro": "**Try it: for each statement, decide whether it is real or made up.** All of them are the kind of thing an assistant might say.",
+    "real": "Real",
+    "madeUp": "Made up",
+    "right": "Right.",
+    "notQuite": "Not quite.",
+    "score": "You got {right} of {total}.",
+    "scoreNote": "If some fooled you, that is the point: they read exactly like the true ones.",
+    "claims": [
+      {
+        "text": "Octopuses have three hearts.",
+        "why": "True. Two pump blood through the gills, one through the rest of the body."
+      },
+      {
+        "text": "Albert Einstein failed maths at school.",
+        "why": "A popular myth. His school records show he was excellent at maths. Because it is repeated so often online, models repeat it too."
+      },
+      {
+        "text": "A 2019 Stanford study found that coffee drinkers live 7.3 years longer.",
+        "why": "Invented. The precise number and the famous university make it sound real. Precise-sounding details are a warning sign, not proof."
+      },
+      {
+        "text": "The Eiffel Tower grows about 15 centimetres taller in summer.",
+        "why": "True. The iron expands in the heat."
+      },
+      {
+        "text": "The Great Wall of China is visible from the Moon with the naked eye.",
+        "why": "A myth. It is far too narrow; it is hard to see with the naked eye even from low orbit."
+      },
+      {
+        "text": "Honey found in ancient Egyptian tombs was still edible.",
+        "why": "True. Honey’s low water content and acidity keep bacteria out."
+      }
+    ]
+  },
+  "why": {
+    "kicker": "2 · Where it comes from",
+    "title": "Fluent is not the same as true",
+    "intro": "Here is the word guesser from chapter 3, trained on ten true sentences about capital cities, such as “Paris is the capital of France”. Each word it picks fits perfectly after the previous two. **Try it: make it write facts.**",
+    "make": "Make facts",
+    "makeMore": "Make more facts",
+    "learned": "Learned from 10 true sentences",
+    "true": "True",
+    "false": "False",
+    "after": "Nothing in the guesser checks whether a sentence is true. After “capital of”, every country is a reasonable next word, so it picks one. Large models are vastly better, and usually right about capitals, but the same thing happens at the edges of what they know: an obscure person, a recent event, a precise statistic. Add what you saw in chapter 1 (a model has no built-in way to say “I don't know”) and chapter 5 (raters often prefer confident answers), and you have a **hallucination**: a fluent, confident answer that isn't true."
+  },
+  "catch": {
+    "kicker": "3 · What to do",
+    "title": "Five ways to catch it",
+    "how": "How",
+    "hide": "Hide",
+    "checks": [
+      {
+        "title": "Be suspicious of precise details",
+        "body": "Names, numbers, dates, quotes and references are exactly what models invent most convincingly. Check those first."
+      },
+      {
+        "title": "Ask for the source, then open it",
+        "body": "A link or a paper title can be made up too. Open it and find the claim yourself before you rely on it."
+      },
+      {
+        "title": "Ask again in a new chat",
+        "body": "Ask the same question fresh, or reworded. If the answers disagree, the model is guessing."
+      },
+      {
+        "title": "Give it the material",
+        "body": "Paste the document, letter or web page and say “answer only from this”. Models invent far less when the answer is in front of them."
+      },
+      {
+        "title": "Go to a person for high stakes",
+        "body": "For health, money, legal or safety decisions, use the AI to understand and prepare questions, then confirm with a qualified person."
+      }
+    ],
+    "practice": "Want practice? In [Break the AI](/nuance/nuance-hallucination) you can try to get a practice assistant to make things up, and learn to spot it."
+  },
+  "glossary": [
+    { "word": "Hallucination", "meaning": "A fluent, confident answer that is false or made up." },
+    { "word": "Grounding", "meaning": "Giving the model the source material and asking it to answer from that only." },
+    { "word": "Calibration", "meaning": "Being exactly as confident as the evidence allows. Models are often not." }
+  ],
+  "frontier": {
+    "hallucination-factuality": "Your fact machine produced false capitals in perfect sentences. Getting large models to know when they don’t know, and say so, is one of the most active research areas.",
+    "uncertainty-calibration": "The made-up study came with a precise number. A model that sounds equally sure about true and false things gives you no signal about which to check.",
+    "overreliance": "The better the answers usually are, the less people check them. How to keep people’s judgement sharp while they rely on AI is an open question."
+  }
+}

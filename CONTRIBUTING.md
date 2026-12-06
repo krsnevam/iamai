@@ -24,6 +24,12 @@ The home page is one thing to play with, one next step, and a door to the rest. 
 - **Ask for a topic.** Say who it is for and what they should be able to do afterwards.
 - **Fix the wording.** Lesson and chapter text lives in plain files (see the table below). Small edits are welcome
   as pull requests straight from the GitHub website.
+- **Improve a translation.** The home page and the course are in English, Hindi and Kannada. The Hindi and Kannada
+  were drafted quickly and need native speakers: if a sentence sounds stiff, wrong or unlike how people really talk,
+  say so in an issue, or edit the file under `frontend/messages/hi/` or `frontend/messages/kn/` straight from the
+  GitHub website. The rules and the word list are in [`frontend/messages/README.md`](frontend/messages/README.md).
+- **Add a language.** Copy `frontend/messages/en/` to a new folder, translate it, and add the language to
+  `frontend/lib/locales.ts`. Open an issue first so two people do not start the same one.
 - **Check the map.** The open-problem map is built from research papers. If a quote is filed under the wrong problem,
   or a problem is missing, say so in an issue and link the paper.
 
@@ -32,7 +38,8 @@ The home page is one thing to play with, one next step, and a door to the rest. 
 | You want to | Look in |
 | --- | --- |
 | Write a starter kit (kits 2 to 6 are planned, see `kits/planned.json`) | `kits/`, using `kits/01-network-from-scratch/` as the pattern |
-| Add or improve a course chapter | `frontend/app/course/<chapter>/ChapterView.tsx`, and list it in `frontend/lib/course.ts` |
+| Add or improve a course chapter | `frontend/app/course/<chapter>/ChapterView.tsx` for how it works, `frontend/messages/en/<chapter>.json` for its words, and list it in `frontend/lib/course.ts` |
+| Change the words of the home page or a chapter | `frontend/messages/<language>/`. Change the English first, then the same key in the other languages |
 | Add a route for a kind of reader | `ROUTES` in `frontend/lib/course.ts` |
 | Add lesson questions | `backend/app/seed/practice_questions.py` (append only, so question ids stay stable) |
 | Add an open problem | `backend/app/seed/problems.py` |
@@ -56,6 +63,7 @@ The [README](README.md) has the details.
 ```bash
 cd backend  && uv run ruff check . && uv run pytest
 cd frontend && npx tsc --noEmit && npx eslint . && npm run build
+cd frontend && node scripts/check-messages.mjs   # every language has the same messages, links and values
 ```
 
 Keep a pull request to one change, and say in a sentence or two what a visitor will see differently.
@@ -68,6 +76,8 @@ Keep a pull request to one change, and say in a sentence or two what a visitor w
 4. **Every claim about research has a source.** Quote the paper word for word and link it.
 5. **No AI model is called because a visitor did something.** Model calls happen only in the capped weekly update.
 6. **Show, then tell.** A chapter lets the reader try a small working thing before it explains it.
+7. **Every language says the same thing.** A translation may change an example so it feels local, but not what the
+   example teaches, and never the strength of a safety warning.
 
 ## Credit
 

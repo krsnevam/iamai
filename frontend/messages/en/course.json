@@ -1,0 +1,189 @@
+{
+  "index": {
+    "title": "How AI works, from one neuron to today’s frontier",
+    "lede": "No maths and no setup. Each chapter lets you play with a small working model right in this page, then ends at a real problem that researchers haven’t solved yet.",
+    "yourRoute": "Your route · {n} chapters · about {m} minutes",
+    "done": "done",
+    "minutes": "{m} minutes",
+    "change": "Pick a different route",
+    "justUse": "Just want to use ChatGPT, Claude or Gemini better?",
+    "justUseText": "Chapters 7, 8 and 9 stand on their own. Start with chapter 7: how to ask for what you want, check what you get, and keep private things private.",
+    "all": "All 9 chapters",
+    "chapterN": ", chapter {n}",
+    "about": "About {m} minutes",
+    "triesDone": "{n} of {total} tries done",
+    "triesTodo": "{n} things to try",
+    "kit": "starter kit {n}",
+    "deeper": "Want to write code, or see what AI still can’t do? [Go deeper](/explore)."
+  },
+  "chapters": {
+    "how-a-machine-learns": {
+      "title": "How a machine learns",
+      "blurb": "Teach a tiny network to sort dots, watch it fail, fix it with a hidden layer, and break it with steps that are too big.",
+      "tries": {
+        "by-hand": "Sort the dots by hand, 2 mistakes or fewer",
+        "learned": "Let the machine do it on its own",
+        "one-fails": "Watch one neuron fail on the ring",
+        "ring": "Solve the ring with hidden neurons",
+        "spiral": "Solve the spiral, 2 mistakes or fewer",
+        "wild": "Make learning go wild with huge steps",
+        "too-sure": "Find where it’s sure but has no reason to be"
+      },
+      "points": [
+        "A machine learns by adjusting numbers, like dials, until its mistakes shrink. Nobody writes the rules in.",
+        "It learns only from examples. Where it has seen none it still answers, often sounding completely sure.",
+        "One neuron can only draw a straight line. More neurons let it draw more complicated shapes.",
+        "Learn in steps that are too big and it falls apart; too small and it crawls."
+      ]
+    },
+    "words-as-numbers": {
+      "title": "Words as numbers",
+      "blurb": "How a computer chops text into pieces and turns words into points on a map, where similar meanings land close together.",
+      "tries": {
+        "other-language": "See a language that costs more pieces than English",
+        "neighbours": "Find the neighbours of three different words",
+        "arithmetic": "Do word arithmetic: king − man + woman",
+        "hole": "Find a sum that lands where no word exists"
+      },
+      "points": [
+        "AI doesn’t read letters or whole words. It reads pieces of words, turned into numbers.",
+        "Languages it has seen less of take more pieces, so they cost more and often work worse.",
+        "Words with similar meanings sit close together, like places on a map.",
+        "You can do sums with meanings (king − man + woman lands near queen), and sometimes land where no word exists."
+      ]
+    },
+    "next-word": {
+      "title": "Guessing the next word",
+      "blurb": "Build a tiny text model in your browser from nursery rhymes, then turn up its creativity until it babbles.",
+      "tries": {
+        "pick-path": "Write a sentence by picking its guesses",
+        "boring": "Generate with creativity turned right down",
+        "babble": "Generate with creativity turned right up",
+        "copy": "Make it look back 3 words and catch it copying",
+        "own-text": "Teach it your own text"
+      },
+      "points": [
+        "An assistant writes by guessing the next word, again and again.",
+        "A “creativity” setting decides whether it takes the safest guess or a riskier one: too low is dull, too high is nonsense.",
+        "The further back it looks, the more sense it makes, and the more it copies what it learned from.",
+        "It has no store of facts to look things up in. It only knows what tends to follow what."
+      ]
+    },
+    "attention": {
+      "title": "Attention",
+      "blurb": "Click a word and see which other words a model looks at to work out what it means.",
+      "tries": {
+        "it-flip": "Change one word and watch “it” change its mind",
+        "bank": "See “bank” mean two different things",
+        "trophy": "Solve the trophy and the suitcase",
+        "long": "Bury a fact in a very long text"
+      },
+      "points": [
+        "To understand a word, the model looks at the other words around it. That is “attention”.",
+        "Change one word and the meaning of another can flip: a river bank, or a bank for money.",
+        "In very long documents, facts in the middle get used less well than those at the start or the end.",
+        "So put what matters at the start or the end of what you give it."
+      ]
+    },
+    "model-to-assistant": {
+      "title": "From model to assistant",
+      "blurb": "Play the human rater and see how your choices shape what an assistant says, including some habits nobody wanted.",
+      "tries": {
+        "raw": "See what a model does before it is taught to chat",
+        "rated": "Rate all six pairs of answers",
+        "assistant": "Meet the assistant your ratings made",
+        "again": "Rate again differently and compare"
+      },
+      "points": [
+        "A raw model only continues text. It becomes an assistant through extra training on examples of helpful answers.",
+        "People rate its answers, and it learns to produce what gets rated well.",
+        "That is why assistants tend to flatter and agree: agreeable answers get good ratings.",
+        "What an assistant is like depends on who rated it and what they rewarded."
+      ]
+    },
+    "making-things-up": {
+      "title": "Why AI makes things up",
+      "blurb": "Find out where confident wrong answers come from, make a model invent facts, and learn how to catch them.",
+      "tries": {
+        "quiz": "Spot the invented facts",
+        "false-fact": "Make the model state a false fact fluently",
+        "checks": "Read the five ways to catch made-up answers"
+      },
+      "points": [
+        "It produces what sounds right, not what it has checked. True and made-up statements read exactly alike.",
+        "It invents most on details: names, numbers, quotes, sources, and anything it saw rarely.",
+        "It seldom tells you when it is unsure.",
+        "Checks that work: ask for the source and open it, give it the document to work from, and verify anything that matters."
+      ]
+    },
+    "using-ai-well": {
+      "title": "Getting the best out of AI assistants",
+      "blurb": "How to ask ChatGPT, Claude or Gemini for what you actually want, check what you get back, and keep your private things private.",
+      "tries": {
+        "built": "Build a prompt with at least five ingredients",
+        "copied": "Copy a prompt to try in your own assistant",
+        "spot": "Spot what’s missing in four weak prompts",
+        "template": "Take a ready-made prompt with you"
+      },
+      "points": [
+        "Treat it like a clever new colleague who knows nothing about you. Give the situation, what you want, who it’s for and what it should look like.",
+        "The first answer is a draft. Tell it what to change.",
+        "Ask it to argue against you, and give it the source to work from.",
+        "Check names, numbers and quotes. Never paste passwords, bank details or other people’s private information."
+      ]
+    },
+    "press-send": {
+      "title": "What happens when you press send",
+      "blurb": "See the hidden text the model really receives, why long chats forget, how assistants book things for you, and how a single email can hijack one.",
+      "tries": {
+        "stack": "Watch the hidden document grow",
+        "forgets": "See a chat forget something important",
+        "agent": "Step through an agent booking a train",
+        "injection": "Catch a hidden instruction in an email"
+      },
+      "points": [
+        "Each time you press send, the whole conversation is sent again. The model remembers nothing in between.",
+        "It can only see a limited amount at once, so long chats lose their beginnings.",
+        "An “agent” is the same model in a loop: it proposes an action, software carries it out, and it reads the result.",
+        "Text it reads, such as an email or a web page, can carry instructions meant to hijack it. Check before it sends, buys or deletes anything."
+      ]
+    },
+    "everyday-ai": {
+      "title": "Fakes, scams and big claims",
+      "blurb": "Cloned voices, fake videos, perfect phishing emails and miracle headlines: what still works for telling real from fake.",
+      "tries": {
+        "scams": "Choose well in all five situations",
+        "plan": "Copy the family safety plan",
+        "headline": "Decode both AI headlines"
+      },
+      "points": [
+        "Voices, photos and messages can be faked convincingly. Sounding real proves nothing.",
+        "Scams work through urgency and secrecy. Slow down and check through a channel you already trust.",
+        "Agree a family code word or a call-back rule before you need it.",
+        "For any AI headline, ask: tested where, compared with what, and who says so?"
+      ]
+    }
+  },
+  "routes": {
+    "leaders": {
+      "title": "I lead a team or a business",
+      "text": "What AI can and can’t be trusted with, why it makes things up, what “agents” really do, and how to judge the claims vendors and headlines make.",
+      "then": "Next: get better answers yourself"
+    },
+    "everyday": {
+      "title": "I’m not technical. I want to use it well",
+      "text": "Ask better, check what you get, keep private things private, and spot fakes and scams.",
+      "then": "See all 9 chapters"
+    },
+    "starting": {
+      "title": "I’m starting out in tech",
+      "text": "How it works from a single neuron up to today’s assistants, in order. Then run your first real code.",
+      "then": "Run starter kit 1 on your computer"
+    },
+    "building": {
+      "title": "I already build software",
+      "text": "The mechanics in four quick chapters, then straight to real code, the unsolved problems and a project of your own.",
+      "then": "Go deeper: code, open problems, projects"
+    }
+  }
+}

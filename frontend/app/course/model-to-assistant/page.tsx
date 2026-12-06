@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
+import { chapterMetadata } from "@/lib/chapter-meta";
 import { ChapterView } from "./ChapterView";
 
-export const metadata: Metadata = { title: "From model to assistant" };
+export const metadata = chapterMetadata("en", "model-to-assistant");
 
 export default function Page() {
   return <ChapterView />;

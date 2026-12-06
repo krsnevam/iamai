@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
+import { chapterMetadata } from "@/lib/chapter-meta";
 import { ChapterView } from "./ChapterView";
 
-export const metadata: Metadata = { title: "How a machine learns" };
+export const metadata = chapterMetadata("en", "how-a-machine-learns");
 
 export default function Page() {
   return <ChapterView />;

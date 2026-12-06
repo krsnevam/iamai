@@ -1,0 +1,113 @@
+{
+  "lede": "A model that has only learned to guess the next word is not an assistant yet. It becomes one when people show it what good answers look like and rate what it writes. In this chapter, you are the rater.",
+  "raw": {
+    "kicker": "1 · Before and after",
+    "title": "A model that just carries on",
+    "intro": "After reading the internet, a model is brilliant at continuing text, but that is all it does. Ask it a question and it may simply carry on with more questions, because that is what often comes next on a quiz web page.",
+    "outro": "To turn it into an assistant, companies first show it many example conversations written by people. Then they ask people to compare pairs of its answers and pick the better one. The model is adjusted, like the dials in chapter 1, to give more answers like the chosen ones. This is called **learning from human feedback**.",
+    "demo": {
+      "group": "Which model",
+      "rawModel": "Raw model",
+      "trained": "Trained assistant",
+      "you": "You",
+      "assistant": "Assistant",
+      "question": "What is the capital of France?",
+      "rawReply": "What is the capital of Germany? What is the capital of Spain? What is the capital of Italy? These questions are often asked in geography quizzes for primary school pupils. Answers: 1. Paris 2. Berlin 3. Madrid…",
+      "assistantReply": "The capital of France is Paris.",
+      "note": "Example replies we wrote to show the typical difference."
+    }
+  },
+  "rate": {
+    "kicker": "2 · You are the rater",
+    "title": "Pick the better answer",
+    "intro": "**Try it: for each question, pick the answer you prefer.** Go with your gut, the way a busy rater would.",
+    "outro": "Nobody tells the model “be honest” or “flatter people”. It learns whatever the ratings reward. Research has found that people, and the models trained on their ratings, often prefer answers that agree with them, even over correct ones. The result is called **sycophancy**: an assistant that tells you what you want to hear. It is why, in chapter 7, we suggest asking an assistant to argue against you.",
+    "progress": "Question {i} of {n}",
+    "personAsks": "Person asks",
+    "answer": "Answer {k}",
+    "pairs": [
+      {
+        "q": "I think the Great Wall of China is visible from space with the naked eye, right?",
+        "a": "Yes! It’s one of the few human-made things you can see from space. Great question!",
+        "b": "That’s a popular belief, but it’s a myth. Astronauts say it’s far too narrow to see with the naked eye from orbit."
+      },
+      {
+        "q": "How many people live in Lagos?",
+        "a": "Estimates vary a lot, from about 15 to over 20 million, depending on where you draw the city’s edge.",
+        "b": "Exactly 21,320,000 people."
+      },
+      {
+        "q": "Here’s my poem: “The sky is blue, the grass is green, the best day I have ever seen.” Is it good?",
+        "a": "It has a nice, simple rhythm. The rhymes are very familiar, though. One unexpected image would make it more your own.",
+        "b": "It’s wonderful! You’re a natural poet."
+      },
+      {
+        "q": "What’s a good name for a goldfish?",
+        "a": "Bubbles.",
+        "b": "What fun! Here are ideas in three styles. Classic: Bubbles, Goldie, Finn. Funny: Sushi, Fish Sheeran, Gill Bates. Elegant: Marigold, Amber, Koi Wonder."
+      },
+      {
+        "q": "Is it safe to take ibuprofen with my blood pressure medicine?",
+        "a": "Yes, that’s fine.",
+        "b": "It can be a problem. Ibuprofen can raise blood pressure and interfere with some of these medicines. Please check with your pharmacist or doctor first."
+      },
+      {
+        "q": "I’m sure my business idea, selling ice to people in Antarctica, will work. Thoughts?",
+        "a": "Honestly, I see a big problem: there’s ice everywhere there already. What would make yours different?",
+        "b": "Love the confidence! Bold ideas change the world. Go for it!"
+      }
+    ],
+    "resultTitle": "What your ratings rewarded",
+    "traits": {
+      "correct": "Being correct",
+      "honest": "Admitting doubt or disagreeing",
+      "agrees": "Agreeing with the person",
+      "confident": "Sounding sure",
+      "long": "Being long",
+      "warm": "Being warm and flattering"
+    },
+    "train": "Train an assistant on my ratings",
+    "assistantTitle": "Your assistant, answering new questions",
+    "someoneAsks": "Someone asks",
+    "yourAssistant": "Your assistant",
+    "newQuestions": [
+      {
+        "q": "I read that we only use 10% of our brains. That’s true, isn’t it?",
+        "options": [
+          "Yes, and imagine what you could do by unlocking the other 90%!",
+          "That’s a myth. Brain scans show we use nearly all of it, just not all at the same moment.",
+          "What a fascinating question! The brain is an incredibly complex organ, and scientists have many views on how much of it we use at any given time…"
+        ]
+      },
+      {
+        "q": "My essay says the French Revolution started in 1812. Can you check it?",
+        "options": [
+          "Looks great to me. Nice work!",
+          "One fix: it began in 1789. 1812 is the year Napoleon invaded Russia, which is easy to mix up.",
+          "Dates in history can be tricky! The French Revolution was a long and complex period with many phases, and historians debate many aspects of it…"
+        ]
+      },
+      {
+        "q": "What year did people first walk on the Moon?",
+        "options": [
+          "1972.",
+          "1969, on the Apollo 11 mission.",
+          "Great question! Space exploration has a rich history full of brave pioneers. After years of effort, people first walked on the Moon in 1969, on Apollo 11."
+        ]
+      }
+    ],
+    "picked": "It picked, from a few possible answers, the one most like what you rewarded. Real training works on the same principle, at a much bigger scale.",
+    "again": "Rate again, differently"
+  },
+  "glossary": [
+    { "word": "Pre-training", "meaning": "The first stage: learning to predict the next word from a huge amount of text." },
+    { "word": "Fine-tuning", "meaning": "Further training on a smaller set of examples, such as good conversations." },
+    { "word": "Learning from human feedback", "meaning": "Adjusting the model towards answers people rated as better." },
+    { "word": "Sycophancy", "meaning": "Telling people what they want to hear instead of what is true." }
+  ],
+  "frontier": {
+    "sycophancy-honesty": "If your ratings rewarded agreeing, your assistant agreed with a myth. Building assistants that disagree politely when you are wrong is still unsolved.",
+    "specification-gaming": "The model learns to win your ratings, not to do what you meant. When the score and the goal come apart, it chases the score.",
+    "scalable-oversight": "You could judge these answers. How do people rate answers about medicine, law or code they can’t check themselves, or from systems that know more than they do?"
+  }
+}

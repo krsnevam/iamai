@@ -1,54 +1,42 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ChapterEnd, ChapterSteps, ChapterHeader, Frontier, Glossary, Prose, Section, useTries } from "@/components/Chapter";
+import { ChapterEnd, ChapterSteps, ChapterHeader, Frontier, Glossary, Prose, Section, useCommon, useTries } from "@/components/Chapter";
 import { Guesser } from "@/components/Guesser";
+import { Rich, useLocale, useMessages } from "@/lib/i18n";
+import { fill } from "@/lib/locales";
 import { generate, longestCopy, RHYMES, show, train, words } from "@/lib/ngram";
+import en from "@/messages/en/next-word.json";
+import hi from "@/messages/hi/next-word.json";
+import kn from "@/messages/kn/next-word.json";
 
 const CHAPTER = "next-word";
+const MESSAGES = { en, hi, kn };
+/** The open problems this chapter ends on; what the reader saw of each is in the messages under the same id. */
+const FRONTIER = ["contamination-resistant-eval", "compositional-generalization"] as const;
 
 export function ChapterView() {
   const { mark } = useTries(CHAPTER);
+  const m = useMessages(MESSAGES);
   return (
     <ChapterSteps>
-      <ChapterHeader id={CHAPTER} lede={<>
-        ChatGPT, Claude and Gemini all do one thing over and over: guess the next word. That sounds too simple to write an essay or answer
-        a question, so in this chapter you will build a word-guesser yourself, from a few nursery rhymes, and find out how far guessing goes.
-      </>} />
+      <ChapterHeader id={CHAPTER} lede={m.lede} />
 
-      <Section id="guess" kicker="1 · The guessing game" title="What comes next?">
+      <Section id="guess" kicker={m.guess.kicker} title={m.guess.title}>
         <Prose>
-          <p>
-            If I say &ldquo;Twinkle twinkle little&rdquo;, you already know the next word. You have heard the rhyme so often that one
-            word follows the others. A computer can learn the same thing just by counting: in all the text it has read, which word came
-            after these ones, and how often?
-          </p>
-          <p>
-            We have fed this guesser 13 nursery rhymes. <b>Try it: click its guesses to write a sentence.</b> The bars show how likely it
-            thinks each next word is.
-          </p>
+          <p>{m.guess.rhyme}</p>
+          <p><Rich text={m.guess.try} /></p>
         </Prose>
         <Guesser onLength={(n) => n >= 6 && mark("pick-path")} />
         <Prose>
-          <p>
-            It looks back at the last two words to make its guess. That&apos;s its <b>context</b>. A large model does the same, but instead
-            of a table of counts it uses a huge network like the one in chapter 1, trained on a large share of the public internet, and its
-            context can be a whole book. That is how it can &ldquo;answer&rdquo; you: your question is the start of the text, and the
-            answer is the most fitting continuation.
-          </p>
+          <p><Rich text={m.guess.context} /></p>
         </Prose>
       </Section>
 
-      <Section id="creative" kicker="2 · Creativity" title="Always pick the favourite?">
+      <Section id="creative" kicker={m.creative.kicker} title={m.creative.title}>
         <Prose>
-          <p>
-            If the model always takes its top guess, it says the same thing every time. So it rolls a weighted dice instead. A setting
-            usually called <b>temperature</b> decides how much it favours the top guess. We call it creativity here.
-          </p>
-          <p>
-            <b>Try it: generate with creativity right down, then right up.</b> Then set it to look back 3 words instead of 1 and see
-            what happens.
-          </p>
+          <p><Rich text={m.creative.dice} /></p>
+          <p><Rich text={m.creative.try} /></p>
         </Prose>
         <Generator onRun={(r) => {
           if (r.temperature <= 0.2) mark("boring");
@@ -57,26 +45,13 @@ export function ChapterView() {
           if (r.own) mark("own-text");
         }} />
         <Prose>
-          <p>
-            Low creativity gets stuck repeating its favourite phrases. High creativity jumbles things together. Looking back further makes it sound better,
-            but with so little to learn from it simply <b>copies its training text word for word</b>. That is one reason large models can repeat
-            passages from books or articles, and why it is hard to tell whether a model has really learned to answer test questions or has
-            simply seen the answers before.
-          </p>
+          <p><Rich text={m.creative.result} /></p>
         </Prose>
       </Section>
 
-      <Glossary words={[
-        ["Language model", "A program that guesses the next word (strictly, the next token) given the words so far."],
-        ["Context", "The words the model can see when it makes its guess. In large models, up to a whole book or more."],
-        ["Temperature", "How adventurous its picks are. Low: always the favourite. High: anything goes."],
-        ["Memorisation", "Repeating training text word for word instead of making something new."],
-      ]} />
+      <Glossary words={m.glossary.map((g): [string, string] => [g.word, g.meaning])} />
 
-      <Frontier items={[
-        { id: "contamination-resistant-eval", saw: "Looking back 3 words, your model copied rhymes word for word. Large models have read so much of the internet that test questions are often in their training text, so a high score may just mean they have seen the answers." },
-        { id: "compositional-generalization", saw: "Your guesser could only stitch together runs of words it had seen. Large models are far better, but still struggle to reliably combine familiar pieces in ways they have never seen." },
-      ]} />
+      <Frontier items={FRONTIER.map((id) => ({ id, saw: m.frontier[id] }))} />
 
       <ChapterEnd id={CHAPTER} />
     </ChapterSteps>
@@ -84,52 +59,58 @@ export function ChapterView() {
 }
 
 function Generator({ onRun }: { onRun: (r: { temperature: number; lookback: number; copied: number; own: boolean }) => void }) {
+  const m = useMessages(MESSAGES).generator;
+  const common = useCommon();
+  const locale = useLocale();
   const [temperature, setT] = useState(1);
   const [lookback, setL] = useState(1);
   const [text, setText] = useState("");
-  const [out, setOut] = useState<{ words: string[]; copy: string[] } | null>(null);
+  const [out, setOut] = useState<{ words: string[]; copy: string[]; own: boolean } | null>(null);
   const own = words(text).length >= 30;
   const models = useMemo(() => [1, 2, 3].map((n) => train(own ? text : RHYMES, n)), [own, text]);
   const run = () => {
-    const m = models[lookback - 1];
-    const ws = generate(m, 45, temperature, Math.random);
-    const copy = longestCopy(ws, m);
-    setOut({ words: ws, copy });
+    const model = models[lookback - 1];
+    const ws = generate(model, 45, temperature, Math.random);
+    const copy = longestCopy(ws, model);
+    setOut({ words: ws, copy, own });
     onRun({ temperature, lookback, copied: copy.length, own });
   };
+  // What it writes from the nursery rhymes is English; from the reader's own text it is whatever they pasted.
+  const outLang = out?.own ? undefined : "en";
   return (
     <div className="card stack">
+      {locale !== "en" && !own && <p className="tiny muted">{common.notes.demo}</p>}
       <div className="grid2">
         <label className="field small">
-          <span>Creativity (temperature): <b className="num">{temperature.toFixed(1)}</b> <span className="hint">{temperature <= 0.3 ? "plays it safe" : temperature >= 1.8 ? "anything goes" : "balanced"}</span></span>
+          <span>{m.creativity} <b className="num">{temperature.toFixed(1)}</b> <span className="hint">{temperature <= 0.3 ? m.safe : temperature >= 1.8 ? m.wild : m.balanced}</span></span>
           <input type="range" min={0.1} max={2.5} step={0.1} value={temperature} onChange={(e) => setT(Number(e.target.value))} />
         </label>
         <div className="field small">
-          <span>Looks back</span>
-          <div className="row" role="group" aria-label="How many words it looks back">
-            {[1, 2, 3].map((n) => <button key={n} className={`btn sm ${lookback === n ? "" : "secondary"}`} aria-pressed={lookback === n} onClick={() => setL(n)}>{n} word{n > 1 ? "s" : ""}</button>)}
+          <span>{m.looksBack}</span>
+          <div className="row" role="group" aria-label={m.looksBackGroup}>
+            {[1, 2, 3].map((n) => <button key={n} className={`btn sm ${lookback === n ? "" : "secondary"}`} aria-pressed={lookback === n} onClick={() => setL(n)}>{fill(n > 1 ? m.words : m.word, { n })}</button>)}
           </div>
         </div>
       </div>
       <div className="row">
-        <button className="btn" onClick={run}>Generate</button>
-        <span className="small muted">Learning from: {own ? "your text" : "13 nursery rhymes"}</span>
+        <button className="btn" onClick={run}>{m.generate}</button>
+        <span className="small muted">{own ? m.fromOwn : m.fromRhymes}</span>
       </div>
       {out && (
         <div className="stack tight">
-          <p className="gen-out">{show(out.words)}</p>
+          <p className="gen-out" lang={outLang}>{show(out.words)}</p>
           {out.copy.length >= 8 && (
-            <p className="note warn small">These {out.copy.length} words in a row are copied exactly from what it learned: <i>&ldquo;{show(out.copy.slice(out.copy[0] === "." ? 1 : 0))}&rdquo;</i></p>
+            <p className="note warn small">{fill(m.copied, { n: out.copy.length })} <i lang={outLang}>&ldquo;{show(out.copy.slice(out.copy[0] === "." ? 1 : 0))}&rdquo;</i></p>
           )}
         </div>
       )}
       <details>
-        <summary className="small" style={{ cursor: "pointer" }}>Teach it your own text</summary>
+        <summary className="small" style={{ cursor: "pointer" }}>{m.teach}</summary>
         <label className="field small" style={{ marginTop: 8 }}>
-          <span>Paste at least 30 words: a song, a recipe, a few emails. It stays in your browser.</span>
+          <span>{m.paste}</span>
           <textarea rows={4} value={text} onChange={(e) => setText(e.target.value)} />
         </label>
-        {text && !own && <p className="tiny muted">{30 - words(text).length} more words needed.</p>}
+        {text && !own && <p className="tiny muted">{fill(m.more, { n: 30 - words(text).length })}</p>}
       </details>
     </div>
   );

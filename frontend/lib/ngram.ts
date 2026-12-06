@@ -19,8 +19,9 @@ Row row row your boat. Gently down the stream. Merrily merrily merrily merrily. 
 
 export type Model = { n: number; table: Map<string, Map<string, number>>; starts: Map<string, number>; words: string[] };
 
+/** Split text into words and full stops. Vowel signs (\p{M}) and the joiners Indic scripts use stay inside a word; । ends a sentence. */
 export function words(text: string): string[] {
-  return (text.toLowerCase().replace(/[^\p{L}\p{N}'.\s]/gu, " ").match(/[\p{L}\p{N}']+|\./gu) ?? []);
+  return (text.toLowerCase().replace(/[।॥]/g, ".").replace(/[^\p{L}\p{M}\p{N}'.\s\u200c\u200d]/gu, " ").match(/[\p{L}\p{M}\p{N}'\u200c\u200d]+|\./gu) ?? []);
 }
 
 /** Count what follows every run of 1..n words. */

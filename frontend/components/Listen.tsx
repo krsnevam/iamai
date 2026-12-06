@@ -22,7 +22,9 @@ function sentences(root: HTMLElement): string[] {
   return parts.flatMap((t) => t.match(/[^.!?]+[.!?…]+["”’)]*|[^.!?]+$/g) ?? [t]).map((t) => t.trim()).filter(Boolean);
 }
 
-export function Listen({ target, label = "Listen" }: { target: RefObject<HTMLElement | null>; label?: string }) {
+type Words = { pause: string; resume: string; stop: string };
+
+export function Listen({ target, label, words }: { target: RefObject<HTMLElement | null>; label: string; words: Words }) {
   const supported = useSyncExternalStore(none, () => "speechSynthesis" in window, () => false);
   const [state, setState] = useState<"idle" | "playing" | "paused">("idle");
   const run = useRef(0);
@@ -42,7 +44,9 @@ export function Listen({ target, label = "Listen" }: { target: RefObject<HTMLEle
     const synth = window.speechSynthesis;
     synth.cancel();
     const mine = ++run.current;
-    const lang = document.documentElement.lang || "en";
+    // Speak in the language of the text: a translated chapter sits inside an element marked with its language.
+    const code = root.closest("[lang]")?.getAttribute("lang") || "en";
+    const lang = { hi: "hi-IN", kn: "kn-IN", en: "en" }[code] ?? code;
     const next = (i: number) => {
       if (mine !== run.current) return;
       if (i >= queue.length) return setState("idle");
@@ -66,9 +70,9 @@ export function Listen({ target, label = "Listen" }: { target: RefObject<HTMLEle
   return (
     <span className="row listen" style={{ gap: 4 }}>
       {state === "idle" && <button className="btn secondary sm" onClick={play}><span aria-hidden="true">▶ </span>{label}</button>}
-      {state === "playing" && <button className="btn secondary sm" onClick={() => { window.speechSynthesis.pause(); setState("paused"); }}>Pause</button>}
-      {state === "paused" && <button className="btn secondary sm" onClick={() => { window.speechSynthesis.resume(); setState("playing"); }}>Carry on</button>}
-      {state !== "idle" && <button className="btn quiet sm" onClick={stop}>Stop</button>}
+      {state === "playing" && <button className="btn secondary sm" onClick={() => { window.speechSynthesis.pause(); setState("paused"); }}>{words.pause}</button>}
+      {state === "paused" && <button className="btn secondary sm" onClick={() => { window.speechSynthesis.resume(); setState("playing"); }}>{words.resume}</button>}
+      {state !== "idle" && <button className="btn quiet sm" onClick={stop}>{words.stop}</button>}
     </span>
   );
 }

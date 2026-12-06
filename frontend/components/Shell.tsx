@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { isTranslatedPath, LOCALE_NAMES, LOCALES, localePath, splitLocale } from "@/lib/locales";
+import en from "@/messages/en/common.json";
+import hi from "@/messages/hi/common.json";
+import kn from "@/messages/kn/common.json";
+
+const COMMON = { en, hi, kn };
 
 /** The front door has two places to go. Everything else lives behind "Go deeper" and only shows its menu once you are there. */
-const MAIN = [
-  { href: "/course", label: "How AI works" },
-  { href: "/explore", label: "Go deeper" },
-];
 const DEEPER = [
   { href: "/kits", label: "Starter kits" },
   { href: "/learn", label: "Lessons" },
@@ -25,15 +27,22 @@ const under = (path: string, href: string) => path === href || path.startsWith(h
 export function StaticNav() {
   return (
     <nav className="nav" aria-label="Main">
-      {MAIN.map((l) => <Link key={l.href} href={l.href}>{l.label}</Link>)}
+      <Link href="/course">{en.nav.course}</Link>
+      <Link href="/explore">{en.nav.deeper}</Link>
     </nav>
   );
 }
 
 export function NavLinks() {
-  const path = usePathname();
+  const { locale, path } = splitLocale(usePathname());
+  const m = COMMON[locale];
   const sub = useRef<HTMLElement>(null);
   const deeper = [...DEEPER.map((l) => l.href), ...ALSO_DEEPER].some((h) => under(path, h));
+
+  // The page's language, for screen readers, hyphenation and the Listen button.
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
 
   // On narrow screens the second row scrolls sideways; keep the current section in view.
   useEffect(() => {
@@ -44,11 +53,17 @@ export function NavLinks() {
 
   return (
     <>
-      <nav className="nav" aria-label="Main">
-        {MAIN.map((l) => (
-          <Link key={l.href} href={l.href} aria-current={(l.href === "/explore" ? deeper : under(path, l.href)) ? "page" : undefined}>{l.label}</Link>
-        ))}
+      <nav className="nav" aria-label="Main" lang={locale}>
+        <Link href={localePath(locale, "/course")} aria-current={under(path, "/course") ? "page" : undefined}>{m.nav.course}</Link>
+        <Link href="/explore" aria-current={deeper ? "page" : undefined}>{m.nav.deeper}</Link>
       </nav>
+      {isTranslatedPath(path) && (
+        <nav className="langs" aria-label={m.nav.language}>
+          {LOCALES.map((l) => (
+            <Link key={l} href={localePath(l, path)} lang={l} hrefLang={l} aria-current={l === locale ? "true" : undefined}>{LOCALE_NAMES[l]}</Link>
+          ))}
+        </nav>
+      )}
       {deeper && (
         <nav className="subnav" aria-label="Go deeper" ref={sub}>
           {DEEPER.map((l) => (
@@ -58,4 +73,20 @@ export function NavLinks() {
       )}
     </>
   );
+}
+
+function FootBody({ pathname }: { pathname: string }) {
+  const { locale } = splitLocale(pathname);
+  const m = COMMON[locale].foot;
+  return (
+    <footer className="foot row between" lang={locale}>
+      <span>{m.privacy}</span>
+      <span className="row"><Link href="/about">{m.about}</Link><Link href="/explore#your-data">{m.data}</Link><Link href="/review">{m.reviewers}</Link></span>
+    </footer>
+  );
+}
+
+export const StaticFoot = () => <FootBody pathname="/" />;
+export function Foot() {
+  return <FootBody pathname={usePathname()} />;
 }

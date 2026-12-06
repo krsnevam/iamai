@@ -22,7 +22,7 @@
   --class-b: #c2610c;
   --radius: 8px;
   --mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --sans: var(--font-geist-sans), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --sans: var(--font-geist-sans), var(--font-deva), var(--font-knda), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -545,3 +545,20 @@ a.card:hover, .card.hover:hover { transform: translateY(-2px); box-shadow: 0 6px
 .stepnav { border-top: 1px solid var(--line); padding-top: 16px; }
 .stepnav .btn { max-width: 100%; white-space: normal; text-align: left; }
 @media (prefers-reduced-motion: reduce) { .step { animation: none; } }
+
+/* ---------- languages */
+.langs { display: flex; gap: 2px; margin-left: auto; }
+.langs a { color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 550; padding: 0 8px; min-height: 44px; display: inline-flex; align-items: center; white-space: nowrap; border-bottom: 2px solid transparent; }
+.langs a:hover { color: var(--ink); }
+.langs a[aria-current="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+/* On a phone, the languages sit beside the name and the menu gets a full row, since Hindi and Kannada labels run long. */
+@media (max-width: 640px) {
+  .langs { margin-left: auto; margin-right: -8px; }
+  .langs a { padding: 0 6px; }
+  .topbar-in:has(.langs) .nav { order: 5; flex-basis: 100%; margin: 0 -10px; border-top: 1px solid var(--line); }
+}
+/* Hindi and Kannada letters carry marks above and below the line, so they need more room than Latin text. */
+:lang(hi), :lang(kn) { line-height: 1.75; letter-spacing: 0; }
+:lang(hi) :is(h1, h2, h3), :lang(kn) :is(h1, h2, h3) { line-height: 1.4; letter-spacing: 0; }
+:lang(hi) .btn, :lang(kn) .btn { line-height: 1.5; }
+.draft-note { margin-top: -4px; }
