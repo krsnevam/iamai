@@ -96,6 +96,19 @@ def _interpreter_dirs() -> list[str]:
     return [d for i, d in enumerate(real) if not any(d.startswith(o + os.sep) for o in real[:i])]
 
 
+@lru_cache(maxsize=1)
+def _package_dirs() -> list[str]:
+    """Where the packages labs import (NumPy) are installed. On a normal venv the child finds them by itself; on
+    hosts that add an extra package directory to the server's path at runtime (such as Vercel), the isolated child
+    (`python -I`) would not see it, so the harness adds it."""
+    import numpy
+    site = str(Path(numpy.__file__).resolve().parent.parent)
+    probe = subprocess.run([sys.executable, "-I", "-c", "import sys; print('\\n'.join(sys.path))"],
+                           capture_output=True, text=True, timeout=10, env={"PATH": "/usr/bin:/bin"})
+    default = {str(Path(p).resolve()) for p in probe.stdout.splitlines() if p}
+    return [] if site in default else [site]
+
+
 def isolation() -> str:
     return "bubblewrap (no network, read-only filesystem, home directory hidden) + resource limits" if bwrap_works() \
         else "separate process + resource limits (no container runtime on this machine)"
@@ -110,12 +123,13 @@ def run(code: str, check_code: str | None = None, modules: dict[str, str] | None
             (work / f"{name}.py").write_text(source)
         (work / "learner.py").write_text(code)
         (work / "check.py").write_text(check_code or "")
-        (work / "harness.py").write_text(f"os_check = {bool(check_code)!r}\n" + HARNESS)
+        extra = "".join(f"import sys; sys.path.append({d!r})\n" for d in _package_dirs())
+        (work / "harness.py").write_text(extra + f"os_check = {bool(check_code)!r}\n" + HARNESS)
         cmd = [sys.executable, "-I", "harness.py"]
         if bwrap_works():
             # Hide the home directory (other than the interpreter itself) from learner code.
             home = str(Path.home())
-            keep = [p for p in _interpreter_dirs() if p.startswith(home)]
+            keep = [p for p in _interpreter_dirs() + _package_dirs() if p.startswith(home)]
             binds = [a for p in keep for a in ("--ro-bind", p, p)]
             cmd = ["bwrap", "--ro-bind", "/", "/", "--tmpfs", "/tmp", "--tmpfs", home, *binds,
                    "--bind", str(work), str(work),
