@@ -14,7 +14,7 @@ export function DeveloperCard({ compact = false }: { compact?: boolean }) {
       <section className="dev compact" aria-label="Who built this">
         <span className="avatar" aria-hidden="true">SN</span>
         <p className="small">
-          Built in the open by <strong>Subramanya Navada</strong>. Free and open source.{" "}
+          Built in the open by <strong>Subramanya Navada</strong>. Free, open source (MIT) and open to contributions.{" "}
           <a href={LINKEDIN} target="_blank" rel="noreferrer">Connect on LinkedIn ↗</a> · <Link href="/about">About and credits</Link>
         </p>
       </section>

@@ -1,0 +1,33 @@
+name: Suggest a topic
+description: Something you would like the site to explain or let you try.
+labels: ["topic"]
+body:
+  - type: input
+    id: topic
+    attributes:
+      label: What should it cover?
+      placeholder: "Example: how AI image generators work"
+    validations:
+      required: true
+  - type: dropdown
+    id: reader
+    attributes:
+      label: Who is it for?
+      options:
+        - People who lead a team or a business
+        - People who are not technical
+        - People starting out in tech
+        - People who already build software
+        - Everyone
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What should a reader be able to do afterwards?
+      placeholder: "Example: tell a real photo from a generated one, and explain why it is hard"
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: Links, examples, or a way you have seen it explained well.

@@ -1,0 +1,30 @@
+name: Report a problem
+description: A wrong fact, a confusing sentence, or something that does not work.
+labels: ["problem"]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Where is it?
+      description: The page address, or the name of the chapter, lesson or starter kit.
+      placeholder: "Example: chapter 4, Attention"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong?
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Phone or computer, and which browser?
+      description: Only needed if something looks broken or does not respond.
+      placeholder: "Example: iPhone, Safari"
+  - type: textarea
+    id: source
+    attributes:
+      label: A source, if it is about a fact
+      description: A link to a paper or article that shows the correct version.

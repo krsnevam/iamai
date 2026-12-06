@@ -2,6 +2,7 @@
   "name": "frontend",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "scripts": {
     "predev": "node scripts/bundle-kits.mjs && node scripts/copy-pdf-worker.mjs",
     "dev": "next dev",

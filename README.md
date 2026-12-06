@@ -12,10 +12,10 @@ knowledge graph.
 - **Bridge** — a readiness check per problem, a ranked list, scoped starter projects from six templates, and a project
   workspace with a research-mentor chat. Projects download as Markdown or a Jupyter notebook to share anywhere.
 
-**No accounts, no stored learner data.** Progress, answers, lab code, chats and projects live in the learner's browser
+**No accounts, no stored learner data.** Progress, answers, chats and projects live in the learner's browser
 (localStorage). Requests that need progress send it, and the server returns it updated; the server keeps only the shared
-open-problem map. Learners can save a copy of their progress and load it on another device ("Your data" on the home
-page). Builds before this one stored learner tables on the server; they are dropped on startup.
+open-problem map. Learners can save a copy of their progress and load it on another device ("Your data" under
+"Go deeper"). Builds before this one stored learner tables on the server; they are dropped on startup.
 
 ## Run it
 
@@ -130,10 +130,10 @@ Keeping the key private and cheap, in both setups:
 cd backend && uv run pytest
 ```
 
-39 tests, offline, about 10 seconds: every lab and challenge (reference solution passes, untouched starter does
-not), the learner model, the rubric grader, extraction (every claim is a verbatim span of its source), the practice
-model's six failure modes, the learner journey through the stateless HTTP API (including that forged practice-model
-replies are rebuilt, not trusted), that no learner tables exist on the server, and that learner requests never reach the model even with a key set.
+19 tests, offline, a few seconds: the learner model, the rubric grader, extraction (every claim is a verbatim span of
+its source), the practice model's six failure modes, the learner journey through the stateless HTTP API (including that
+forged practice-model replies are rebuilt, not trusted), the paper page, that no learner tables exist on the server, and
+that learner requests never reach the model even with a key set.
 
 There are no automated frontend tests.
 
@@ -179,3 +179,17 @@ Scope that is smaller than the MVP in the doc:
 - **No project review or gallery.** Those needed the server to store learners' work. Learners download and share
   projects themselves.
 - Not built (out of scope in the doc as well): mobile app, community features, institution dashboards, GPU labs.
+
+## Contributing
+
+Contributions are welcome, with or without code: report something confusing, ask for a topic, fix the wording, write a
+starter kit or a chapter. [CONTRIBUTING.md](CONTRIBUTING.md) says who the site is for, where things live, and the
+rules the project keeps.
+
+## Licence
+
+[MIT](LICENSE) © 2026 Subramanya Navada. Use it, change it and share it, including commercially; keep the copyright
+notice.
+
+The licence covers this project's code and its own text. Paper titles, abstracts and quoted passages in the
+open-problem map belong to their authors and are shown with a link to the source on arXiv.

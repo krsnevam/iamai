@@ -2,6 +2,7 @@
 name = "frontier-path-backend"
 version = "0.1.0"
 description = "Frontier Path: learning engine, frontier engine and bridge (local MVP)"
+license = "MIT"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115",
