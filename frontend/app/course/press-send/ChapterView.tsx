@@ -4,12 +4,9 @@ import { useState } from "react";
 import { ChapterEnd, ChapterSteps, ChapterHeader, Frontier, Glossary, Prose, Section, useTries } from "@/components/Chapter";
 import { Rich, useMessages } from "@/lib/i18n";
 import { fill } from "@/lib/locales";
-import en from "@/messages/en/press-send.json";
-import hi from "@/messages/hi/press-send.json";
-import kn from "@/messages/kn/press-send.json";
+import MESSAGES from "@/messages/all/press-send";
 
 const CHAPTER = "press-send";
-const MESSAGES = { en, hi, kn };
 
 const WINDOW = 95; // words the demo model can see; real models see vastly more, but the effect is the same when a chat or document gets long enough
 const FRONTIER = ["agent-security", "long-horizon-agents", "agent-evaluation"] as const;

@@ -1,8 +1,19 @@
-/** The languages the front door and the course are available in. Everything behind "Go deeper" is English only. */
-export const LOCALES = ["en", "hi", "kn"] as const;
-export type Locale = (typeof LOCALES)[number];
-export const LOCALE_NAMES: Record<Locale, string> = { en: "English", hi: "हिन्दी", kn: "ಕನ್ನಡ" };
-export const TRANSLATED: Locale[] = ["hi", "kn"];
+import languages from "@/messages/languages.json";
+
+/**
+ * The languages the front door and the course are available in, from messages/languages.json. Everything behind
+ * "Go deeper" is English only. A language marked "ready": false works at its address (/ta) for translators to check
+ * their work, but is not offered in the language switch or to search engines yet.
+ */
+export type Locale = keyof typeof languages;
+type Info = { name: string; speech: string; script?: string; tall?: boolean; ready: boolean };
+export const LANGUAGES = languages as Record<Locale, Info>;
+export const LOCALES = Object.keys(languages) as Locale[];
+export const LOCALE_NAMES = Object.fromEntries(LOCALES.map((l) => [l, LANGUAGES[l].name])) as Record<Locale, string>;
+/** Languages other than English, ready or not: each gets its own address. */
+export const TRANSLATED = LOCALES.filter((l) => l !== "en");
+/** Languages offered in the switch, the sitemap and to search engines. */
+export const READY = LOCALES.filter((l) => LANGUAGES[l].ready);
 
 export const isLocale = (x: string | undefined): x is Locale => LOCALES.includes(x as Locale);
 

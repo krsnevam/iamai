@@ -18,12 +18,11 @@ The home page is one thing to play with, one next step, and a door to the rest. 
 Everyone taking part agrees to the [code of conduct](CODE_OF_CONDUCT.md). To report a security problem, see
 [SECURITY.md](SECURITY.md) instead of opening an issue.
 
-## Good first contributions
+## Where to start
 
-- Read a Hindi or Kannada chapter aloud and fix anything that sounds stiff. Chapters 10 and 11 are the newest drafts.
-- Add a language you speak (Tamil, Telugu, Marathi, Bengali, …): see "Add a language" below.
-- Pick one sentence on the site you had to read twice and make it plainer.
-- Write one of the planned starter kits listed in `kits/planned.json`.
+**[ROADMAP.md](ROADMAP.md) lists the open work**, sorted by who it suits (people who speak another language, people
+who know a job or a community, people who write code, people who read research) and by size. Pick one marked 🟢 for a
+first contribution. Say in an issue that you're taking it, then go: nothing has to be finished to be welcome.
 
 ## Ways to help
 
@@ -38,8 +37,7 @@ Everyone taking part agrees to the [code of conduct](CODE_OF_CONDUCT.md). To rep
   were drafted quickly and need native speakers: if a sentence sounds stiff, wrong or unlike how people really talk,
   say so in an issue, or edit the file under `frontend/messages/hi/` or `frontend/messages/kn/` straight from the
   GitHub website. The rules and the word list are in [`frontend/messages/README.md`](frontend/messages/README.md).
-- **Add a language.** Copy `frontend/messages/en/` to a new folder, translate it, and add the language to
-  `frontend/lib/locales.ts`. Open an issue first so two people do not start the same one.
+- **Add a language.** See [Add a language](#add-a-language) below. One command sets it up; you only translate text.
 - **Check the map.** The open-problem map is built from research papers. If a quote is filed under the wrong problem,
   or a problem is missing, say so in an issue and link the paper.
 
@@ -58,6 +56,22 @@ Everyone taking part agrees to the [code of conduct](CODE_OF_CONDUCT.md). To rep
 A starter kit is a folder with `kit.json`, a `README.md` that shows the output to expect, one script, and
 `requirements.txt`. Run `python kits/make_notebooks.py` to rebuild its notebook.
 
+## Add a language
+
+1. Open an [Add a language](https://github.com/krsnevam/iamai/issues/new?template=add-a-language.yml) issue, so
+   two people don't start the same one.
+2. In `frontend/`, run `npm run new-language -- ta "தமிழ்"` with your language's code and name. It copies the English
+   text into `messages/ta/` for you to translate in place, and registers the language as *in progress*.
+3. Translate the files in any order. `common.json` and `home.json` first give a whole home page. Rules and marks to
+   keep are in [`frontend/messages/README.md`](frontend/messages/README.md).
+4. `npm run dev` and open `http://localhost:3000/ta` to see it. Anything not yet translated shows in English.
+5. `node scripts/check-messages.mjs` shows how far you've got. Open a pull request whenever you like.
+
+An in-progress language works at its own address but isn't in the language switch yet. When it's all translated and a
+second speaker has read it, set `"ready": true` in `frontend/messages/languages.json`. That's the only switch.
+
+No need to touch any component: they all read the languages from `messages/languages.json`.
+
 ## Run it on your computer
 
 You need [uv](https://docs.astral.sh/uv/) and Node.js 20 or later.
@@ -72,8 +86,7 @@ The [README](README.md) has the details.
 
 ```bash
 cd backend  && uvx ruff@0.12.0 check . && uv run pytest
-cd frontend && npx tsc --noEmit && npx eslint . && npm run build
-cd frontend && node scripts/check-messages.mjs   # every language has the same messages, links and values
+cd frontend && npm run check && npm run build   # translations, types and lint, then a full build
 ```
 
 Keep a pull request to one change, and say in a sentence or two what a visitor will see differently. The same checks

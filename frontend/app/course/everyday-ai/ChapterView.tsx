@@ -4,16 +4,11 @@ import { useState } from "react";
 import { ChapterEnd, ChapterSteps, ChapterHeader, CopyButton, Frontier, Prose, Section, useTries } from "@/components/Chapter";
 import { Rich, useMessages } from "@/lib/i18n";
 import { fill } from "@/lib/locales";
-import en from "@/messages/en/everyday-ai.json";
-import hi from "@/messages/hi/everyday-ai.json";
-import kn from "@/messages/kn/everyday-ai.json";
 import { Scene, SCENE_ORDER } from "./Scenes";
+import MESSAGES from "@/messages/all/everyday-ai";
 
 const CHAPTER = "everyday-ai";
-const MESSAGES = { en, hi, kn };
 
-/** The safe choice in each of the five situations, in the order the messages list them (counting from 0). */
-const BEST = [2, 1, 1, 1, 1];
 /** The open problems this chapter ends on; what the reader saw of each is in the messages under frontier.saw. */
 const FRONTIER = ["synthetic-media-provenance", "misuse-safeguards", "capability-measurement"] as const;
 
@@ -55,16 +50,18 @@ export function ChapterView() {
 function Scenarios({ onDone }: { onDone: () => void }) {
   const m = useMessages(MESSAGES).scams;
   const [picks, setPicks] = useState<Record<number, number>>({});
+  // Each situation says which of its choices is the safe one (`best`, counting from 0), so new ones need no code.
+  const best = m.scenarios.map((s) => s.best);
   return (
     <div className="stack">
       {m.scenarios.map((s, i) => {
         const p = picks[i];
         const chosen = p === undefined ? null : s.options[p];
-        const right = p === BEST[i];
+        const right = p === best[i];
         return (
           <div key={i} className="card stack tight scenario">
             <h3>{s.title}</h3>
-            <Scene kind={SCENE_ORDER[i]} s={m.scenes} />
+            {SCENE_ORDER[i] && <Scene kind={SCENE_ORDER[i]} s={m.scenes} />}
             <p className="small">{s.story}</p>
             <div className="choices" role="group" aria-label={fill(m.groupLabel, { title: s.title })}>
               {s.options.map((o, j) => (
@@ -72,7 +69,7 @@ function Scenarios({ onDone }: { onDone: () => void }) {
                         onClick={() => {
                           const next = { ...picks, [i]: j };
                           setPicks(next);
-                          if (BEST.every((best, k) => next[k] === best)) onDone();
+                          if (best.every((b, k) => next[k] === b)) onDone();
                         }}>
                   <span style={{ textAlign: "left" }}>{o.text}</span>
                 </button>

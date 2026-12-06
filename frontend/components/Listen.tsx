@@ -14,11 +14,12 @@
  *   (the browser's own pause and resume do not work on Android).
  */
 import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import { LANGUAGES } from "@/lib/locales";
 
 const READABLE = "h2, h3, p, li, dt, dd, blockquote";
 // Folded explanation (details.more) is still read aloud; other dropdowns, such as answers to reveal, are not.
 const SKIP = "button, figure, canvas, nav, details:not(.more), summary, textarea, pre, .kicker, .label, .tiny, [aria-hidden='true'], .sr-only, [data-noread]";
-const LANG: Record<string, string> = { en: "en-GB", hi: "hi-IN", kn: "kn-IN" };
+const LANG: Record<string, string> = Object.fromEntries(Object.entries(LANGUAGES).map(([code, l]) => [code, l.speech]));
 const LONGEST = 180;
 
 /** Split long text into pieces a browser will speak in one go: at sentence ends, then at commas or semicolons. */

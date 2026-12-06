@@ -4,11 +4,8 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent } from "rea
 import { makeDots, TinyNet, type Dataset, type Dot } from "@/lib/tinynet";
 import { useMessages } from "@/lib/i18n";
 import { fill } from "@/lib/locales";
-import en from "@/messages/en/how-a-machine-learns.json";
-import hi from "@/messages/hi/how-a-machine-learns.json";
-import kn from "@/messages/kn/how-a-machine-learns.json";
+import MESSAGES from "@/messages/all/how-a-machine-learns";
 
-const MESSAGES = { en, hi, kn };
 
 export type Stats = {
   mistakes: number; total: number; loss: number; steps: number; hidden: number; lr: number; dataset: Dataset | "mine";

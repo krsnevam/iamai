@@ -9,9 +9,7 @@ import { useCourseText } from "@/lib/course-text";
 import { Rich, useHref, useLocale, useMessages } from "@/lib/i18n";
 import { fill } from "@/lib/locales";
 import { chooseRoute, useStore } from "@/lib/learner";
-import en from "@/messages/en/home.json";
-import hi from "@/messages/hi/home.json";
-import kn from "@/messages/kn/home.json";
+import HOME from "@/messages/all/home";
 
 /** How many words a visitor picks before the page says what they just did. */
 const ENOUGH = 4;
@@ -23,7 +21,7 @@ const LINKEDIN = "https://www.linkedin.com/in/subramanya-navada-b27018194";
  */
 export function HomeView() {
   const { store, ready } = useStore();
-  const m = useMessages({ en, hi, kn });
+  const m = useMessages(HOME);
   const course = useCourseText();
   const href = useHref();
   const locale = useLocale();

@@ -13,7 +13,8 @@ assistants well, people starting out in tech, and engineers who want to move fro
 
 **Help wanted, no code needed:** native Hindi and Kannada speakers to make the translations sound natural, new
 languages, wrong or confusing sentences reported, and topic ideas. With code: chapters, starter kits and the
-open-problem map. Start with [CONTRIBUTING.md](CONTRIBUTING.md).
+open-problem map. **[See what needs doing](ROADMAP.md)**, sorted by who it suits and how long it takes, then
+[CONTRIBUTING.md](CONTRIBUTING.md) for how.
 
 ## How it is built
 

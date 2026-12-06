@@ -15,6 +15,12 @@ the same shape; only the text differs. English is the original.
 
 `en/course.json` is written from `lib/course.ts` by `scripts/extract-course-messages.mjs`; edit the English there.
 
+The languages themselves are listed in `languages.json`: the name shown in the switch, the voice code for Listen, the
+alphabet (so the checker can tell what is still in English), and whether the language is `ready`. Components never
+name a language: `scripts/index-messages.mjs` gathers every language's copy of each file into `messages/all/`
+(made automatically, not committed), filling any gap from English. To start a language, see
+[Add a language](../../CONTRIBUTING.md#add-a-language).
+
 ## Check your work
 
 ```bash
@@ -22,7 +28,8 @@ node scripts/check-messages.mjs            # every file
 node scripts/check-messages.mjs attention  # one file
 ```
 
-It fails if a translation is missing a key, has a list of a different length, or has lost a `{value}` or a link.
+It fails if a translation has a list of a different length, or has lost a `{value}` or a link, or if a *ready*
+language is missing a file or a message. It ends with how far each language has got.
 
 ## Marks inside the text
 

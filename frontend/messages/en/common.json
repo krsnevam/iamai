@@ -8,7 +8,8 @@
     "privacy": "No accounts. Your progress stays in this browser; the server keeps none of it.",
     "about": "About and credits",
     "data": "Your data",
-    "reviewers": "For reviewers"
+    "reviewers": "For reviewers",
+    "help": "Help build this"
   },
   "notes": {
     "draft": "This translation is new and still being checked. Spot a mistake? [Tell us](https://github.com/krsnevam/iamai/issues/new?template=improve-a-translation.yml).",

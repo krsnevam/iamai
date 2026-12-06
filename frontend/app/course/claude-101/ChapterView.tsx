@@ -6,11 +6,8 @@ import { IconFile, IconFolder, IconMake, IconSearch } from "@/components/Icons";
 import { TypedReply } from "@/components/Typed";
 import { Rich, useMessages } from "@/lib/i18n";
 import { fill } from "@/lib/locales";
-import en from "@/messages/en/claude-101.json";
-import hi from "@/messages/hi/claude-101.json";
-import kn from "@/messages/kn/claude-101.json";
+import MESSAGES from "@/messages/all/claude-101";
 
-const MESSAGES = { en, hi, kn };
 const CHAPTER = "claude-101";
 
 const TOOLS = ["file", "search", "make", "project"] as const;

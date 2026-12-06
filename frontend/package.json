@@ -4,12 +4,16 @@
   "private": true,
   "license": "MIT",
   "scripts": {
-    "predev": "node scripts/bundle-kits.mjs && node scripts/copy-pdf-worker.mjs",
+    "predev": "node scripts/index-messages.mjs && node scripts/bundle-kits.mjs && node scripts/copy-pdf-worker.mjs",
     "dev": "next dev",
-    "prebuild": "node scripts/bundle-kits.mjs && node scripts/copy-pdf-worker.mjs",
+    "prebuild": "node scripts/index-messages.mjs && node scripts/bundle-kits.mjs && node scripts/copy-pdf-worker.mjs",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "messages": "node scripts/index-messages.mjs",
+    "postinstall": "node scripts/index-messages.mjs",
+    "check": "node scripts/check-messages.mjs && tsc --noEmit && eslint .",
+    "new-language": "node scripts/new-language.mjs"
   },
   "dependencies": {
     "next": "16.5.0",

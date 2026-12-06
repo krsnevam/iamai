@@ -4,12 +4,9 @@ import { useState } from "react";
 import { ChapterEnd, ChapterSteps, ChapterHeader, Frontier, Glossary, Prose, Section, useCommon, useTries } from "@/components/Chapter";
 import { Rich, useLocale, useMessages } from "@/lib/i18n";
 import { fill } from "@/lib/locales";
-import en from "@/messages/en/words-as-numbers.json";
-import hi from "@/messages/hi/words-as-numbers.json";
-import kn from "@/messages/kn/words-as-numbers.json";
+import MESSAGES from "@/messages/all/words-as-numbers";
 
 const CHAPTER = "words-as-numbers";
-const MESSAGES = { en, hi, kn };
 /** The open problems this chapter ends on; what the reader saw of each is in the messages under the same id. */
 const FRONTIER = ["low-resource-languages", "cultural-bias"] as const;
 

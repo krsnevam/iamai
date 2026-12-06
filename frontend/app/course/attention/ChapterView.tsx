@@ -4,12 +4,9 @@ import { useState } from "react";
 import { ChapterEnd, ChapterSteps, ChapterHeader, Frontier, Glossary, Prose, Section, useCommon, useTries } from "@/components/Chapter";
 import { Rich, useLocale, useMessages } from "@/lib/i18n";
 import { fill } from "@/lib/locales";
-import en from "@/messages/en/attention.json";
-import hi from "@/messages/hi/attention.json";
-import kn from "@/messages/kn/attention.json";
+import MESSAGES from "@/messages/all/attention";
 
 const CHAPTER = "attention";
-const MESSAGES = { en, hi, kn };
 
 type Variant = { text: string; focus: string; main: Record<string, number> };
 type Example = { id: "it-flip" | "bank" | "trophy"; variants: [Variant, Variant] };

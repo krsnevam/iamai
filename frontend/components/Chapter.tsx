@@ -8,14 +8,11 @@ import { markTry, update, useStore } from "@/lib/learner";
 import { Rich, useHref, useLocale, useMessages } from "@/lib/i18n";
 import { fill } from "@/lib/locales";
 import { useCourseText } from "@/lib/course-text";
-import en from "@/messages/en/common.json";
-import hi from "@/messages/hi/common.json";
-import kn from "@/messages/kn/common.json";
 import { Listen } from "./Listen";
 import { EpistemicBadge, Loading } from "@/components/ui";
 import { PaperLink } from "./PaperLink";
+import COMMON from "@/messages/all/common";
 
-const COMMON = { en, hi, kn };
 /** The shared words of the course (step bar, chapter header and ending) in the reader's language. */
 export const useCommon = () => useMessages(COMMON);
 

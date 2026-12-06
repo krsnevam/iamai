@@ -1,0 +1,5 @@
+{
+  "en": { "name": "English", "speech": "en-GB", "ready": true },
+  "hi": { "name": "हिन्दी", "speech": "hi-IN", "script": "ऀ-ॿ", "tall": true, "ready": true },
+  "kn": { "name": "ಕನ್ನಡ", "speech": "kn-IN", "script": "ಀ-೿", "tall": true, "ready": true }
+}
