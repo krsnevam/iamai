@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { CHAPTERS, chapter } from "@/lib/course";
+import { CHAPTERS, chapter, route as getRoute, routeMinutes } from "@/lib/course";
 import { useStore } from "@/lib/learner";
 
 export function CourseView() {
   const { store, ready } = useStore();
   const using = chapter("using-ai-well");
+  const mine = ready ? getRoute(store.route) : null;
   return (
     <div className="stack loose narrow">
       <header className="hero">
@@ -17,15 +18,31 @@ export function CourseView() {
         </p>
       </header>
 
-      <div className="card featured stack tight">
-        <p className="label">Just want to use ChatGPT, Claude or Gemini better?</p>
-        <p>Chapters 7, 8 and 9 stand on their own. Start with chapter 7: how to ask for what you want, check what you get, and keep private things private.</p>
-        <div className="row">
-          <Link className="btn" href={`/course/${using.id}`}>{using.title}</Link>
-          <Link className="btn secondary" href="/course/everyday-ai">Fakes, scams and big claims</Link>
+      {mine ? (
+        <div className="card featured stack tight">
+          <p className="label">Your route · {mine.chapters.length} chapters · about {routeMinutes(mine)} minutes</p>
+          <p><strong>{mine.title}.</strong> {mine.text}</p>
+          <ol className="small route-steps">
+            {mine.chapters.map((id) => {
+              const c = chapter(id);
+              const finished = (store.course?.[id] ?? []).length >= c.tries.length;
+              return <li key={id}><Link href={`/course/${id}`}>{c.title}</Link> <span className="muted">· {finished ? "done" : `${c.minutes} minutes`}</span></li>;
+            })}
+          </ol>
+          <p className="small"><Link href="/#routes">Pick a different route</Link></p>
         </div>
-      </div>
+      ) : (
+        <div className="card featured stack tight">
+          <p className="label">Just want to use ChatGPT, Claude or Gemini better?</p>
+          <p>Chapters 7, 8 and 9 stand on their own. Start with chapter 7: how to ask for what you want, check what you get, and keep private things private.</p>
+          <div className="row">
+            <Link className="btn" href={`/course/${using.id}`}>{using.title}</Link>
+            <Link className="btn secondary" href="/course/everyday-ai">Fakes, scams and big claims</Link>
+          </div>
+        </div>
+      )}
 
+      {mine && <h2>All 9 chapters</h2>}
       <ol className="chapters reveal">
         {CHAPTERS.map((c) => {
           const done = ready ? (store.course?.[c.id] ?? []).length : 0;
@@ -48,8 +65,7 @@ export function CourseView() {
         })}
       </ol>
       <p className="small muted">
-        Want to write code? Go to the <Link href="/kits">starter kits</Link>. Want to see what AI still can&apos;t do? Go to the{" "}
-        <Link href="/frontier">open problems</Link>.
+        Want to write code, or see what AI still can&apos;t do? <Link href="/explore">Go deeper</Link>.
       </p>
     </div>
   );

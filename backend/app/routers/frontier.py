@@ -145,3 +145,18 @@ def engine_status(db: Session = Depends(get_db)):
         pending_review=db.query(ReviewItem).filter(ReviewItem.status == "pending").count(),
         schedule=f"every {config.INGEST_INTERVAL_HOURS:g} hours" if config.SCHEDULER_ENABLED else "off",
         embeddings=embeddings.backend(), llm=llm.status())
+
+
+@router.get("/papers/{arxiv_id:path}")
+def get_paper(arxiv_id: str, db: Session = Depends(get_db)):
+    """One paper on the map, for reading inside the app: its details, its abstract and the passages the map took from it.
+    The PDF itself is fetched by the browser straight from arXiv, so it never passes through this server."""
+    s = db.query(Source).filter(Source.external_id == f"arxiv:{arxiv_id}").first()
+    if s is None:
+        raise HTTPException(404, "That paper isn't on the map.")
+    problems = {p.id: p.name for p in db.query(OpenProblem).filter(OpenProblem.published.is_(True))}
+    passages = [dict(type=c.type, text=c.text, problem=dict(id=c.problem_id, name=problems[c.problem_id]) if c.problem_id in problems else None)
+                for c in db.query(Claim).filter(Claim.source_id == s.id).order_by(Claim.start_char)]
+    return dict(id=arxiv_id, title=s.title, authors=s.authors or [], date=s.date.strftime("%Y-%m-%d") if s.date else None,
+                venue=s.venue, type=s.type, curated=s.curated, peer_reviewed=s.peer_reviewed, abstract=s.abstract or "",
+                url=s.url, pdf=f"https://arxiv.org/pdf/{arxiv_id}", passages=passages)

@@ -9,6 +9,7 @@ import type { Check, Writeup } from "@/lib/types";
 import { CodeEditor, Loading } from "@/components/ui";
 import { CopyButton } from "@/components/Chapter";
 import { TutorPanel } from "@/components/TutorPanel";
+import { PaperLink } from "@/components/PaperLink";
 
 const WRITEUP: { key: keyof Writeup; label: string; hint: string; rows: number }[] = [
   { key: "summary", label: "Summary", hint: "What you did and what you found, in 30 words or more.", rows: 4 },
@@ -36,7 +37,7 @@ export function WorkspaceView({ projectId }: { projectId: string }) {
       <div className="empty">
         <h2>This project isn&apos;t in this browser</h2>
         <p>Projects are saved only in the browser where you made them. If you saved a copy, load it from the home page.</p>
-        <div className="row"><Link className="btn" href="/projects">My projects</Link><Link className="btn secondary" href="/#your-data">Load a copy</Link></div>
+        <div className="row"><Link className="btn" href="/projects">My projects</Link><Link className="btn secondary" href="/explore#your-data">Load a copy</Link></div>
       </div>
     );
   }
@@ -103,7 +104,7 @@ function Workspace({ project }: { project: LocalProject }) {
               {plan.anchor && (
                 <>
                   <dt>Why it matters</dt>
-                  <dd>“{plan.anchor.text}” — <a href={plan.anchor.href} target="_blank" rel="noreferrer">{plan.anchor.source}</a>{plan.anchor.year ? ` (${plan.anchor.year})` : ""}</dd>
+                  <dd>“{plan.anchor.text}” — <PaperLink url={plan.anchor.href}>{plan.anchor.source}</PaperLink>{plan.anchor.year ? ` (${plan.anchor.year})` : ""}</dd>
                 </>
               )}
             </dl>

@@ -10,7 +10,7 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 
 export const metadata: Metadata = {
   title: { default: "Frontier Path", template: "%s · Frontier Path" },
-  description: "Learn how modern AI works, see what it still can't do, and start working on one of those problems.",
+  description: "Understand how AI assistants work by playing with small working models, learn to use them well, and go deeper if you want to.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -29,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main id="main" className="main">{children}</main>
         <footer className="foot row between">
           <span>No accounts. Your progress stays in this browser; the server keeps none of it.</span>
-          <span className="row"><Link href="/#your-data">Your data</Link><Link href="/review">For reviewers</Link></span>
+          <span className="row"><Link href="/about">About and credits</Link><Link href="/explore#your-data">Your data</Link><Link href="/review">For reviewers</Link></span>
         </footer>
       </body>
     </html>

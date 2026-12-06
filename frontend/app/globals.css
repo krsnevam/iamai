@@ -89,15 +89,20 @@ code, pre, kbd { font-family: var(--mono); font-size: 0.9em; }
 .topbar-in { max-width: 1160px; margin: 0 auto; padding: 0 16px; display: flex; flex-wrap: wrap; align-items: center; column-gap: 24px; }
 .brand { font-weight: 700; font-size: 16px; color: var(--ink); text-decoration: none; padding: 12px 0; letter-spacing: -0.01em; }
 .who { margin-left: auto; font-size: 14px; display: flex; align-items: center; min-height: 44px; }
-.nav { display: flex; gap: 4px; order: 3; width: 100%; overflow-x: auto; margin: 0 -8px; position: relative; scrollbar-width: none; }
+.nav { display: flex; gap: 4px; flex: 1; min-width: 0; overflow-x: auto; position: relative; scrollbar-width: none; }
 .nav::-webkit-scrollbar { display: none; }
 .nav a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 550; padding: 0 10px; min-height: 44px; display: inline-flex; align-items: center; white-space: nowrap; border-bottom: 2px solid transparent; }
 .nav a:hover { color: var(--ink); }
 .nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
 @media (min-width: 900px) {
-  .nav { order: 0; width: auto; margin: 0; flex: 1; }
   .nav a { min-height: 52px; }
 }
+/* The second row: only shown inside "Go deeper". */
+.subnav { display: flex; gap: 4px; order: 4; width: calc(100% + 16px); overflow-x: auto; margin: 0 -8px; border-top: 1px solid var(--line); scrollbar-width: none; }
+.subnav::-webkit-scrollbar { display: none; }
+.subnav a { color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 550; padding: 0 10px; min-height: 44px; display: inline-flex; align-items: center; white-space: nowrap; border-bottom: 2px solid transparent; }
+.subnav a:hover { color: var(--ink); }
+.subnav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
 .main { max-width: 1160px; margin: 0 auto; padding: 24px 16px 64px; }
 @media (min-width: 720px) { .main { padding: 32px 24px 80px; } }
 .narrow { max-width: 760px; }
@@ -487,3 +492,47 @@ a.card:hover, .card.hover:hover { transform: translateY(-2px); box-shadow: 0 6px
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
   .journey-wrap .runner, .celebrate i { display: none; }
 }
+
+/* ---------- reading a paper inside the app (pdf.js) */
+.pdf-bar { padding: 6px 0; border-bottom: 1px solid var(--line); }
+.pdf-pages { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 16px 0; overflow-x: auto; }
+.pdf-page { position: relative; background: #fff; box-shadow: 0 0 0 1px var(--line); max-width: none; flex: none; }
+.pdf-page canvas { display: block; }
+.pdf-num { position: absolute; right: 8px; bottom: -20px; }
+.pdf-loading { width: min(420px, 100%); display: flex; flex-direction: column; gap: 8px; padding: 48px 0; }
+.passage { border-left: 3px solid var(--accent); padding: 4px 0 4px 12px; }
+/* The selectable text over each page, adapted from pdf.js's own viewer CSS. */
+.textLayer { position: absolute; inset: 0; overflow: clip; line-height: 1; text-align: initial; transform-origin: 0 0; z-index: 1;
+  -webkit-text-size-adjust: none; text-size-adjust: none; forced-color-adjust: none;
+  --min-font-size: 1; --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size)); --min-font-size-inv: calc(1 / var(--min-font-size)); }
+.textLayer :is(span, br) { color: transparent; position: absolute; white-space: pre; cursor: text; transform-origin: 0% 0%; user-select: text; }
+.textLayer > :not(.markedContent), .textLayer .markedContent span:not(.markedContent) {
+  z-index: 1; --font-height: 0; font-size: calc(var(--text-scale-factor) * var(--font-height));
+  --scale-x: 1; --rotate: 0deg; transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv)); }
+.textLayer .markedContent { display: contents; }
+.textLayer ::selection { background: rgb(31 79 143 / 0.3); color: transparent; }
+.textLayer br::selection { background: transparent; }
+
+/* ---------- the front door */
+.home .hero h1 { max-width: 18ch; }
+.payoff { font-size: 15px; }
+.door { background: var(--ink); color: var(--bg); border-radius: 12px; padding: 24px; }
+.door h2 { color: inherit; }
+.door p { max-width: 58ch; opacity: 0.86; }
+.door .btn { background: var(--bg); color: var(--ink); border-color: var(--bg); }
+.door .btn:hover { opacity: 0.9; }
+.door .btn:focus-visible { outline-color: var(--bg); }
+@media (min-width: 720px) { .door { padding: 32px; } }
+@media (min-width: 900px) { .journey.five { grid-template-columns: repeat(5, 1fr); } }
+.journey li:nth-child(5) .dot { animation-delay: 480ms; }
+.routes li { display: flex; flex-direction: column; gap: 2px; }
+.routes li > a { align-self: flex-start; font-size: 16px; }
+.routes .badge { align-self: flex-start; }
+.route-steps { padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+/* ---------- credits */
+.dev { display: flex; gap: 16px; align-items: flex-start; }
+.dev .avatar { flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-weight: 700; letter-spacing: 0.02em; }
+.dev.compact .avatar { width: 36px; height: 36px; font-size: 13px; }
+.credits { list-style: none; padding: 0; display: flex; flex-direction: column; }
+.credits li { padding: 12px 0; border-top: 1px solid var(--line); }
+.credits li:first-child { border-top: 0; padding-top: 0; }

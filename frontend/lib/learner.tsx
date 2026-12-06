@@ -34,6 +34,8 @@ export type Store = {
   projects: Record<string, LocalProject>;
   /** Course chapters: which of each chapter's "try this" tasks are done. */
   course: Record<string, string[]>;
+  /** The route through the course the reader picked on the home page, if any. */
+  route?: string;
 };
 
 const KEY = "fp.v2";
@@ -150,6 +152,11 @@ export function markTry(chapter: string, task: string) {
     const done = s.course?.[chapter] ?? [];
     return done.includes(task) ? s : { ...s, course: { ...s.course, [chapter]: [...done, task] } };
   });
+}
+
+/** Remember which route through the course the reader picked. */
+export function chooseRoute(id: string) {
+  if (read().route !== id) update((s) => ({ ...s, route: id }));
 }
 
 export function summary(s: Store) {

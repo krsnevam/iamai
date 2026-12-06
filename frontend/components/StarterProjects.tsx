@@ -6,6 +6,7 @@ import { api } from "@/lib/api";
 import { update, useStore } from "@/lib/learner";
 import type { CheckedProject, Plan } from "@/lib/types";
 import { ErrorNote } from "./ui";
+import { PaperLink } from "./PaperLink";
 
 /** A short id for a project saved in this browser. */
 function newId() {
@@ -53,7 +54,7 @@ export function StarterProjects({ problemId, plans }: { problemId: string; plans
               {p.anchor && (
                 <p style={{ marginTop: 8 }}>
                   <span className="muted">Why it matters, in a paper’s words:</span> “{p.anchor.text}” —{" "}
-                  <a href={p.anchor.href} target="_blank" rel="noreferrer">{p.anchor.source}</a>{p.anchor.year ? ` (${p.anchor.year})` : ""}
+                  <PaperLink url={p.anchor.href}>{p.anchor.source}</PaperLink>{p.anchor.year ? ` (${p.anchor.year})` : ""}
                 </p>
               )}
             </details>

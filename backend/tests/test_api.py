@@ -116,3 +116,22 @@ def test_learners_never_spend_the_model_key(client, monkeypatch):
     assert llm.chat("s", [{"role": "user", "content": "x"}]) is None   # the cap holds
     llm.start_budget(0)
 
+
+
+def test_paper_page(client):
+    """A paper on the map can be read in the app: its details and the passages taken from it. The PDF is fetched by the browser."""
+    from app.db import SessionLocal
+    from app.models import Source
+
+    db = SessionLocal()
+    try:
+        s = db.query(Source).filter(Source.external_id.like("arxiv:%")).first()
+    finally:
+        db.close()
+    if s is None:  # an empty map (no papers ingested yet) has nothing to read
+        assert client.get("/api/frontier/papers/2001.08361").status_code == 404
+        return
+    arxiv_id = s.external_id.split(":", 1)[1]
+    out = client.get(f"/api/frontier/papers/{arxiv_id}").json()
+    assert out["title"] == s.title and out["pdf"] == f"https://arxiv.org/pdf/{arxiv_id}" and isinstance(out["passages"], list)
+    assert client.get("/api/frontier/papers/0000.00000").status_code == 404

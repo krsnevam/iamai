@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useCallback, type ReactNode } from "react";
 import { useApi } from "@/lib/api";
-import { chapter as getChapter, nextChapter } from "@/lib/course";
+import { chapter as getChapter, nextChapter, nextOnRoute, route as getRoute } from "@/lib/course";
 import { markTry, useStore } from "@/lib/learner";
 import { EpistemicBadge, Loading } from "@/components/ui";
+import { PaperLink } from "./PaperLink";
 
 /** Which of a chapter's tries are done, and a stable function to mark one. */
 export function useTries(chapterId: string) {
@@ -101,7 +102,7 @@ function FrontierCard({ id, saw }: { id: string; saw: string }) {
           &ldquo;{quote.text}&rdquo;
           <br />
           <span className="tiny">
-            {quote.source.url ? <a href={quote.source.url} target="_blank" rel="noreferrer">{quote.source.title}</a> : quote.source.title}
+            <PaperLink url={quote.source.url}>{quote.source.title}</PaperLink>
             {quote.source.date && <> · {quote.source.date.slice(0, 4)}</>}
           </span>
         </blockquote>
@@ -118,20 +119,28 @@ function FrontierCard({ id, saw }: { id: string; saw: string }) {
 
 /** Starter kit (when there is one) and the way on to the next chapter. */
 export function ChapterEnd({ id, kitText }: { id: string; kitText?: ReactNode }) {
+  const { store } = useStore();
   const c = getChapter(id);
-  const next = nextChapter(id);
+  // A reader who picked a route on the home page follows it; everyone else goes through the chapters in order.
+  const r = getRoute(store.route);
+  const onRoute = nextOnRoute(r, id);
+  const next = onRoute === undefined ? nextChapter(id) : onRoute;
+  const routeDone = r !== null && onRoute === null;
   return (
-    <Section id="next" kicker={c.kit ? "Run it yourself" : "What next"} title={c.kit ? `Starter kit ${c.kit}: this, on your computer` : "Keep going"}>
+    <Section id="next" kicker={c.kit ? "Run it yourself" : "What next"} title={c.kit ? `Starter kit ${c.kit}: this, on your computer` : routeDone ? "You’ve finished your route" : "Keep going"}>
       <div className="card accent stack tight">
         {c.kit && kitText && <p>{kitText}</p>}
         {next && <p>Next: <b>Chapter {next.number}, {next.title}.</b> {next.blurb}</p>}
-        {!next && <p>That’s the whole course so far. See what you can work on, or try breaking the practice AI.</p>}
+        {routeDone && <p>That was the last chapter on “{r.title}”. There is more whenever you want it.</p>}
+        {!next && !routeDone && <p>That’s the whole course so far. See what you can work on, or try breaking the practice AI.</p>}
         <div className="row">
           {c.kit && <Link className="btn" href="/kits/network-from-scratch">Get starter kit {c.kit}</Link>}
           {next ? (
             <Link className={`btn ${c.kit ? "secondary" : ""}`} href={`/course/${next.id}`}>Chapter {next.number}: {next.title}</Link>
+          ) : routeDone ? (
+            <Link className={`btn ${c.kit ? "secondary" : ""}`} href={r.then.href}>{r.then.label}</Link>
           ) : (
-            <Link className="btn" href="/nuance">Break the AI</Link>
+            <Link className="btn" href="/explore">Go deeper</Link>
           )}
           <Link className="btn quiet" href="/course">All chapters</Link>
         </div>

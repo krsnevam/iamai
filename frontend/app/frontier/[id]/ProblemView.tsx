@@ -6,6 +6,7 @@ import { useProgress } from "@/lib/learner";
 import type { Plan, ProblemSummary, Readiness } from "@/lib/types";
 import { Badge, EpistemicBadge, ErrorNote, LABEL_TEXT, Loading, Meter, ReadinessBadge } from "@/components/ui";
 import { StarterProjects } from "@/components/StarterProjects";
+import { PaperLink } from "@/components/PaperLink";
 
 type Evidence = {
   id: number; type: string; text: string; reviewed: boolean; self_reported: boolean; benchmark: string | null; score: number | null;
@@ -89,7 +90,7 @@ export function ProblemView({ problemId }: { problemId: string }) {
                       </div>
                       <blockquote className="passage">{e.text}</blockquote>
                       <p className="tiny muted">
-                        {e.source.url ? <a href={e.source.url} target="_blank" rel="noreferrer">{e.source.title}</a> : e.source.title}
+                        <PaperLink url={e.source.url}>{e.source.title}</PaperLink>
                         {e.source.authors.length > 0 && <> · {e.source.authors.slice(0, 3).join(", ")}{e.source.n_authors > 3 ? " et al." : ""}</>}
                         {e.source.date && <> · {e.source.date}</>}
                         <> · {e.source.peer_reviewed ? "peer-reviewed" : "not yet peer-reviewed"}</>
@@ -108,7 +109,7 @@ export function ProblemView({ problemId }: { problemId: string }) {
               <ul className="list small">
                 {p.key_sources.map((s) => (
                   <li key={s.url + s.title} style={{ padding: "8px 0" }}>
-                    <a href={s.url} target="_blank" rel="noreferrer">{s.title}</a>
+                    <PaperLink url={s.url}>{s.title}</PaperLink>
                     <span className="muted"> · {s.authors.join(", ")}{s.year ? `, ${s.year}` : ""} · {s.passages} quote{s.passages === 1 ? "" : "s"}{s.curated ? " · overview paper" : ""}</span>
                   </li>
                 ))}

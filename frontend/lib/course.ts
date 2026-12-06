@@ -118,3 +118,43 @@ export const LESSON_PRACTICE: Record<string, Practice> = {
   agents: { chapter: "press-send", kit: 6, doThis: "Step through the agent booking a train, then try the poisoned email." },
   multimodality: { chapter: "words-as-numbers", kit: null, doThis: "Explore the meaning map: the same idea of “nearby means similar” is how images and words share one space." },
 };
+
+/**
+ * Routes through the course for different readers. A route is a short, ordered pick of chapters, so nobody has to
+ * face all nine at once. `then` is where the route hands over when its last chapter is done.
+ */
+export type Route = { id: string; title: string; text: string; chapters: string[]; then: { href: string; label: string } };
+export const ROUTES: Route[] = [
+  {
+    id: "leaders", title: "I lead a team or a business",
+    text: "What AI can and can’t be trusted with, why it makes things up, what “agents” really do, and how to judge the claims vendors and headlines make.",
+    chapters: ["next-word", "making-things-up", "press-send", "everyday-ai"],
+    then: { href: "/course/using-ai-well", label: "Next: get better answers yourself" },
+  },
+  {
+    id: "everyday", title: "I’m not technical. I want to use it well",
+    text: "Ask better, check what you get, keep private things private, and spot fakes and scams.",
+    chapters: ["using-ai-well", "making-things-up", "everyday-ai"],
+    then: { href: "/course", label: "See all 9 chapters" },
+  },
+  {
+    id: "starting", title: "I’m starting out in tech",
+    text: "How it works from a single neuron up to today’s assistants, in order. Then run your first real code.",
+    chapters: CHAPTERS.map((c) => c.id),
+    then: { href: "/kits/network-from-scratch", label: "Run starter kit 1 on your computer" },
+  },
+  {
+    id: "building", title: "I already build software",
+    text: "The mechanics in four quick chapters, then straight to real code, the unsolved problems and a project of your own.",
+    chapters: ["how-a-machine-learns", "attention", "model-to-assistant", "press-send"],
+    then: { href: "/explore", label: "Go deeper: code, open problems, projects" },
+  },
+];
+export const route = (id?: string | null) => ROUTES.find((r) => r.id === id) ?? null;
+export const routeMinutes = (r: Route) => r.chapters.reduce((sum, id) => sum + chapter(id).minutes, 0);
+/** The chapter after this one on a route; null at the route's end; undefined if the chapter isn't on the route. */
+export function nextOnRoute(r: Route | null, id: string): Chapter | null | undefined {
+  const i = r ? r.chapters.indexOf(id) : -1;
+  if (!r || i < 0) return undefined;
+  return i + 1 < r.chapters.length ? chapter(r.chapters[i + 1]) : null;
+}

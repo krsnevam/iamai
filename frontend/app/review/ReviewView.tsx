@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api, fmtDateTime, pct, useApi, useStored } from "@/lib/api";
 import { Badge, ErrorNote, Loading } from "@/components/ui";
+import { PaperLink } from "@/components/PaperLink";
 
 type QClaim = { id: number; type: string; text: string; source: string; url: string; year: number | null };
 type QItem = {
@@ -91,7 +92,7 @@ function Claims({ claims }: { claims: QClaim[] }) {
         {claims.map((c) => (
           <li key={c.id} className="stack tight" style={{ padding: "8px 0" }}>
             <blockquote className="passage small">{c.text}</blockquote>
-            <span className="tiny muted">{TYPE[c.type] ?? c.type} · <a href={c.url} target="_blank" rel="noreferrer">{c.source}</a>{c.year ? ` (${c.year})` : ""}</span>
+            <span className="tiny muted">{TYPE[c.type] ?? c.type} · <PaperLink url={c.url}>{c.source}</PaperLink>{c.year ? ` (${c.year})` : ""}</span>
           </li>
         ))}
       </ul>
@@ -292,7 +293,7 @@ function EntryReview({ id, q, act, busy, who }: { id: string; q: Queue; act: Act
               <input type="checkbox" checked={sel.includes(e.id)} onChange={(ev) => setSel(ev.target.checked ? [...sel, e.id] : sel.filter((x) => x !== e.id))} />
               <span>
                 <span className="muted">{TYPE[e.type] ?? e.type}{e.reviewed ? "" : " · new"}:</span> {e.text}
-                <span className="tiny muted"> — <a href={e.source.url} target="_blank" rel="noreferrer">{e.source.title}</a>{e.source.date ? `, ${e.source.date}` : ""}</span>
+                <span className="tiny muted"> — <PaperLink url={e.source.url}>{e.source.title}</PaperLink>{e.source.date ? `, ${e.source.date}` : ""}</span>
               </span>
             </label>
           ))}
@@ -546,7 +547,7 @@ function GoldTab({ act, busy, who }: { act: Act; busy: boolean; who: string }) {
         )}
         {src && (
           <div className="stack">
-            <p><a href={src.url} target="_blank" rel="noreferrer">{src.title}</a></p>
+            <p><PaperLink url={src.url}>{src.title}</PaperLink></p>
             <p className="small muted">For each sentence, say whether it states a gap (a limitation, open question or future work), reports a result, or neither. You are not shown what the extractor chose.</p>
             {(next.data?.sentences ?? []).map((s) => (
               <fieldset key={s.i} className="card stack tight">
