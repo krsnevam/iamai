@@ -11,6 +11,12 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 export const metadata: Metadata = {
   title: { default: "Frontier Path", template: "%s · Frontier Path" },
   description: "Understand how AI assistants work by playing with small working models, learn to use them well, and go deeper if you want to.",
+  // What a shared link shows in WhatsApp, LinkedIn, Slack and the like.
+  openGraph: {
+    type: "website", siteName: "Frontier Path", title: "An AI assistant writes by guessing the next word. Try it.",
+    description: "Understand AI by playing with it: 9 short chapters, no jargon, free, no account. Then go as deep as you like.",
+  },
+  twitter: { card: "summary" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

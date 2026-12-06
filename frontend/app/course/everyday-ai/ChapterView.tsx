@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChapterEnd, ChapterHeader, CopyButton, Frontier, Prose, Section, useTries } from "@/components/Chapter";
+import { ChapterEnd, ChapterSteps, ChapterHeader, CopyButton, Frontier, Prose, Section, useTries } from "@/components/Chapter";
 
 const CHAPTER = "everyday-ai";
 
@@ -66,7 +66,7 @@ const PLAN = `Our family AI-safety plan
 export function ChapterView() {
   const { mark } = useTries(CHAPTER);
   return (
-    <article className="chapter stack loose">
+    <ChapterSteps>
       <ChapterHeader id={CHAPTER} lede={<>
         AI can now copy a voice from a few seconds of audio, make a convincing video of anyone, and write a perfect email in any style.
         This chapter is about protecting yourself and the people you love, and about reading AI news without being fooled by it.
@@ -108,7 +108,7 @@ export function ChapterView() {
       ]} />
 
       <ChapterEnd id={CHAPTER} />
-    </article>
+    </ChapterSteps>
   );
 }
 

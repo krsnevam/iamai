@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChapterEnd, ChapterHeader, Frontier, Glossary, Prose, Section, useTries } from "@/components/Chapter";
+import { ChapterEnd, ChapterSteps, ChapterHeader, Frontier, Glossary, Prose, Section, useTries } from "@/components/Chapter";
 
 const CHAPTER = "press-send";
 
@@ -23,7 +23,7 @@ const wc = (s: string) => s.split(/\s+/).filter(Boolean).length;
 export function ChapterView() {
   const { mark } = useTries(CHAPTER);
   return (
-    <article className="chapter stack loose">
+    <ChapterSteps>
       <ChapterHeader id={CHAPTER} lede={<>
         When you type into ChatGPT, Claude or Gemini and press send, more happens than it seems. Knowing what the model actually receives
         explains why chats forget things, why assistants can now book and send things for you, and why that brings a new kind of risk.
@@ -100,7 +100,7 @@ export function ChapterView() {
       ]} />
 
       <ChapterEnd id={CHAPTER} />
-    </article>
+    </ChapterSteps>
   );
 }
 

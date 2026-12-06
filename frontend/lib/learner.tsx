@@ -36,6 +36,8 @@ export type Store = {
   course: Record<string, string[]>;
   /** The route through the course the reader picked on the home page, if any. */
   route?: string;
+  /** How chapters are shown: one step at a time (the default) or the whole chapter on one page. */
+  reading?: "steps" | "all";
 };
 
 const KEY = "fp.v2";

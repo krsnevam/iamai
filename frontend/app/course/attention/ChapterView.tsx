@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChapterEnd, ChapterHeader, Frontier, Glossary, Prose, Section, useTries } from "@/components/Chapter";
+import { ChapterEnd, ChapterSteps, ChapterHeader, Frontier, Glossary, Prose, Section, useTries } from "@/components/Chapter";
 
 const CHAPTER = "attention";
 
@@ -27,7 +27,7 @@ const EXAMPLES: Example[] = [
 export function ChapterView() {
   const { mark } = useTries(CHAPTER);
   return (
-    <article className="chapter stack loose">
+    <ChapterSteps>
       <ChapterHeader id={CHAPTER} lede={<>
         Words change meaning depending on the words around them. The idea that made today&apos;s AI possible, called attention, is a way
         for every word to look at the others and decide which ones matter for it.
@@ -83,7 +83,7 @@ export function ChapterView() {
       ]} />
 
       <ChapterEnd id={CHAPTER} />
-    </article>
+    </ChapterSteps>
   );
 }
 

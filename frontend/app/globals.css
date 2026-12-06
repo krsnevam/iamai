@@ -536,3 +536,12 @@ a.card:hover, .card.hover:hover { transform: translateY(-2px); box-shadow: 0 6px
 .credits { list-style: none; padding: 0; display: flex; flex-direction: column; }
 .credits li { padding: 12px 0; border-top: 1px solid var(--line); }
 .credits li:first-child { border-top: 0; padding-top: 0; }
+/* ---------- reading a chapter one step at a time */
+.minute ul { padding-left: 20px; display: flex; flex-direction: column; gap: 6px; list-style: disc; }
+.minute { border-color: var(--accent); }
+.stepbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; scroll-margin-top: 64px; }
+.stepbar .bar { width: 100%; }
+.step { animation: rise 320ms var(--ease) both; }
+.stepnav { border-top: 1px solid var(--line); padding-top: 16px; }
+.stepnav .btn { max-width: 100%; white-space: normal; text-align: left; }
+@media (prefers-reduced-motion: reduce) { .step { animation: none; } }

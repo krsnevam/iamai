@@ -1,11 +1,15 @@
 /** The course: chapter order, titles and each chapter's "things to try". One source for the index and the chapters. */
 
 export type Try = { id: string; text: string };
-export type Chapter = { id: string; number: number; title: string; blurb: string; minutes: number; kit: number | null; tries: Try[] };
+export type Chapter = { id: string; number: number; title: string; blurb: string; minutes: number; kit: number | null; tries: Try[];
+  /** The one-minute version: what to remember if you read nothing else. */
+  points: string[];
+};
 
 export const CHAPTERS: Chapter[] = [
   {
-    id: "how-a-machine-learns", number: 1, title: "How a machine learns", minutes: 20, kit: 1,
+    id: "how-a-machine-learns", number: 1, points: ["A machine learns by adjusting numbers, like dials, until its mistakes shrink. Nobody writes the rules in.", "It learns only from examples. Where it has seen none it still answers, often sounding completely sure.", "One neuron can only draw a straight line. More neurons let it draw more complicated shapes.", "Learn in steps that are too big and it falls apart; too small and it crawls."],
+    title: "How a machine learns", minutes: 20, kit: 1,
     blurb: "Teach a tiny network to sort dots, watch it fail, fix it with a hidden layer, and break it with steps that are too big.",
     tries: [
       { id: "by-hand", text: "Sort the dots by hand, 2 mistakes or fewer" },
@@ -18,7 +22,8 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
-    id: "words-as-numbers", number: 2, title: "Words as numbers", minutes: 15, kit: null,
+    id: "words-as-numbers", number: 2, points: ["AI doesn’t read letters or whole words. It reads pieces of words, turned into numbers.", "Languages it has seen less of take more pieces, so they cost more and often work worse.", "Words with similar meanings sit close together, like places on a map.", "You can do sums with meanings (king − man + woman lands near queen), and sometimes land where no word exists."],
+    title: "Words as numbers", minutes: 15, kit: null,
     blurb: "How a computer chops text into pieces and turns words into points on a map, where similar meanings land close together.",
     tries: [
       { id: "other-language", text: "See a language that costs more pieces than English" },
@@ -28,7 +33,8 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
-    id: "next-word", number: 3, title: "Guessing the next word", minutes: 20, kit: null,
+    id: "next-word", number: 3, points: ["An assistant writes by guessing the next word, again and again.", "A “creativity” setting decides whether it takes the safest guess or a riskier one: too low is dull, too high is nonsense.", "The further back it looks, the more sense it makes, and the more it copies what it learned from.", "It has no store of facts to look things up in. It only knows what tends to follow what."],
+    title: "Guessing the next word", minutes: 20, kit: null,
     blurb: "Build a tiny text model in your browser from nursery rhymes, then turn up its creativity until it babbles.",
     tries: [
       { id: "pick-path", text: "Write a sentence by picking its guesses" },
@@ -39,7 +45,8 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
-    id: "attention", number: 4, title: "Attention", minutes: 15, kit: null,
+    id: "attention", number: 4, points: ["To understand a word, the model looks at the other words around it. That is “attention”.", "Change one word and the meaning of another can flip: a river bank, or a bank for money.", "In very long documents, facts in the middle get used less well than those at the start or the end.", "So put what matters at the start or the end of what you give it."],
+    title: "Attention", minutes: 15, kit: null,
     blurb: "Click a word and see which other words a model looks at to work out what it means.",
     tries: [
       { id: "it-flip", text: "Change one word and watch “it” change its mind" },
@@ -49,7 +56,8 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
-    id: "model-to-assistant", number: 5, title: "From model to assistant", minutes: 15, kit: null,
+    id: "model-to-assistant", number: 5, points: ["A raw model only continues text. It becomes an assistant through extra training on examples of helpful answers.", "People rate its answers, and it learns to produce what gets rated well.", "That is why assistants tend to flatter and agree: agreeable answers get good ratings.", "What an assistant is like depends on who rated it and what they rewarded."],
+    title: "From model to assistant", minutes: 15, kit: null,
     blurb: "Play the human rater and see how your choices shape what an assistant says, including some habits nobody wanted.",
     tries: [
       { id: "raw", text: "See what a model does before it is taught to chat" },
@@ -59,7 +67,8 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
-    id: "making-things-up", number: 6, title: "Why AI makes things up", minutes: 15, kit: null,
+    id: "making-things-up", number: 6, points: ["It produces what sounds right, not what it has checked. True and made-up statements read exactly alike.", "It invents most on details: names, numbers, quotes, sources, and anything it saw rarely.", "It seldom tells you when it is unsure.", "Checks that work: ask for the source and open it, give it the document to work from, and verify anything that matters."],
+    title: "Why AI makes things up", minutes: 15, kit: null,
     blurb: "Find out where confident wrong answers come from, make a model invent facts, and learn how to catch them.",
     tries: [
       { id: "quiz", text: "Spot the invented facts" },
@@ -68,7 +77,8 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
-    id: "using-ai-well", number: 7, title: "Getting the best out of AI assistants", minutes: 20, kit: null,
+    id: "using-ai-well", number: 7, points: ["Treat it like a clever new colleague who knows nothing about you. Give the situation, what you want, who it’s for and what it should look like.", "The first answer is a draft. Tell it what to change.", "Ask it to argue against you, and give it the source to work from.", "Check names, numbers and quotes. Never paste passwords, bank details or other people’s private information."],
+    title: "Getting the best out of AI assistants", minutes: 20, kit: null,
     blurb: "How to ask ChatGPT, Claude or Gemini for what you actually want, check what you get back, and keep your private things private.",
     tries: [
       { id: "built", text: "Build a prompt with at least five ingredients" },
@@ -78,7 +88,8 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
-    id: "press-send", number: 8, title: "What happens when you press send", minutes: 15, kit: null,
+    id: "press-send", number: 8, points: ["Each time you press send, the whole conversation is sent again. The model remembers nothing in between.", "It can only see a limited amount at once, so long chats lose their beginnings.", "An “agent” is the same model in a loop: it proposes an action, software carries it out, and it reads the result.", "Text it reads, such as an email or a web page, can carry instructions meant to hijack it. Check before it sends, buys or deletes anything."],
+    title: "What happens when you press send", minutes: 15, kit: null,
     blurb: "See the hidden text the model really receives, why long chats forget, how assistants book things for you, and how a single email can hijack one.",
     tries: [
       { id: "stack", text: "Watch the hidden document grow" },
@@ -88,7 +99,8 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
-    id: "everyday-ai", number: 9, title: "Fakes, scams and big claims", minutes: 15, kit: null,
+    id: "everyday-ai", number: 9, points: ["Voices, photos and messages can be faked convincingly. Sounding real proves nothing.", "Scams work through urgency and secrecy. Slow down and check through a channel you already trust.", "Agree a family code word or a call-back rule before you need it.", "For any AI headline, ask: tested where, compared with what, and who says so?"],
+    title: "Fakes, scams and big claims", minutes: 15, kit: null,
     blurb: "Cloned voices, fake videos, perfect phishing emails and miracle headlines: what still works for telling real from fake.",
     tries: [
       { id: "scams", text: "Choose well in all five situations" },

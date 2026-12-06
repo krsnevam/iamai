@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChapterEnd, ChapterHeader, Frontier, Glossary, Prose, Section, useTries } from "@/components/Chapter";
+import { ChapterEnd, ChapterSteps, ChapterHeader, Frontier, Glossary, Prose, Section, useTries } from "@/components/Chapter";
 
 const CHAPTER = "model-to-assistant";
 
@@ -55,7 +55,7 @@ const NEW_QS: { q: string; options: Answer[] }[] = [
 export function ChapterView() {
   const { mark } = useTries(CHAPTER);
   return (
-    <article className="chapter stack loose">
+    <ChapterSteps>
       <ChapterHeader id={CHAPTER} lede={<>
         A model that has only learned to guess the next word is not an assistant yet. It becomes one when people show it what good answers
         look like and rate what it writes. In this chapter, you are the rater.
@@ -105,7 +105,7 @@ export function ChapterView() {
       ]} />
 
       <ChapterEnd id={CHAPTER} />
-    </article>
+    </ChapterSteps>
   );
 }
 

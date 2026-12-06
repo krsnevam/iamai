@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ChapterEnd, ChapterHeader, CopyButton, Frontier, Prose, Section, useTries } from "@/components/Chapter";
+import { ChapterEnd, ChapterSteps, ChapterHeader, CopyButton, Frontier, Prose, Section, useTries } from "@/components/Chapter";
 
 const CHAPTER = "using-ai-well";
 
@@ -101,7 +101,7 @@ const TEMPLATES: { title: string; text: string }[] = [
 export function ChapterView() {
   const { mark } = useTries(CHAPTER);
   return (
-    <article className="chapter stack loose">
+    <ChapterSteps>
       <ChapterHeader id={CHAPTER} lede={<>
         You don&apos;t need to know how AI works to use it well, but it helps. This chapter is practical: how to ask ChatGPT, Claude, Gemini or
         any other assistant for what you actually want, how to check what comes back, and what never to paste in.
@@ -189,7 +189,7 @@ export function ChapterView() {
       ]} />
 
       <ChapterEnd id={CHAPTER} />
-    </article>
+    </ChapterSteps>
   );
 }
 

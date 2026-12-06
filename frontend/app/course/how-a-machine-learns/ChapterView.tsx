@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
-import { ChapterEnd, ChapterHeader, Frontier, Glossary, useTries } from "@/components/Chapter";
+import { ChapterEnd, ChapterSteps, ChapterHeader, Frontier, Glossary, useTries } from "@/components/Chapter";
 import { Playground, type Stats } from "@/components/Playground";
 
 const CHAPTER = "how-a-machine-learns";
@@ -20,7 +20,7 @@ export function ChapterView() {
   }, [mark]);
 
   return (
-    <article className="chapter stack loose">
+    <ChapterSteps>
       <ChapterHeader id={CHAPTER} lede={<>
         Every AI system you have heard of, from spam filters to chatbots, learns the same basic way. In the next 20 minutes you will teach
         one yourself, watch it fail, fix it, and then see the places where the best systems in the world still fail in exactly the same way.
@@ -160,6 +160,6 @@ export function ChapterView() {
         under a second, then try the experiments: the ring that one neuron can&apos;t solve, the step size that blows up, and a big
         network that memorises mistakes.
       </>} />
-    </article>
+    </ChapterSteps>
   );
 }

@@ -1,14 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { ChapterEnd, ChapterHeader, Frontier, Glossary, Prose, Section, useTries } from "@/components/Chapter";
+import { ChapterEnd, ChapterSteps, ChapterHeader, Frontier, Glossary, Prose, Section, useTries } from "@/components/Chapter";
 
 const CHAPTER = "words-as-numbers";
 
 export function ChapterView() {
   const { mark } = useTries(CHAPTER);
   return (
-    <article className="chapter stack loose">
+    <ChapterSteps>
       <ChapterHeader id={CHAPTER} lede={<>
         A computer can only do sums. So before any AI can read a single word, the word has to become numbers. How that is done
         explains a lot: why AI is better in English, why it struggles to count letters, and how it can tell that a puppy is like a dog.
@@ -85,7 +85,7 @@ export function ChapterView() {
       ]} />
 
       <ChapterEnd id={CHAPTER} />
-    </article>
+    </ChapterSteps>
   );
 }
 

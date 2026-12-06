@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ChapterEnd, ChapterHeader, Frontier, Glossary, Prose, Section, useTries } from "@/components/Chapter";
+import { ChapterEnd, ChapterSteps, ChapterHeader, Frontier, Glossary, Prose, Section, useTries } from "@/components/Chapter";
 import { Guesser } from "@/components/Guesser";
 import { generate, longestCopy, RHYMES, show, train, words } from "@/lib/ngram";
 
@@ -10,7 +10,7 @@ const CHAPTER = "next-word";
 export function ChapterView() {
   const { mark } = useTries(CHAPTER);
   return (
-    <article className="chapter stack loose">
+    <ChapterSteps>
       <ChapterHeader id={CHAPTER} lede={<>
         ChatGPT, Claude and Gemini all do one thing over and over: guess the next word. That sounds too simple to write an essay or answer
         a question, so in this chapter you will build a word-guesser yourself, from a few nursery rhymes, and find out how far guessing goes.
@@ -79,7 +79,7 @@ export function ChapterView() {
       ]} />
 
       <ChapterEnd id={CHAPTER} />
-    </article>
+    </ChapterSteps>
   );
 }
 

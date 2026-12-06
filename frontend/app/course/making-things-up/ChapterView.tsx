@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ChapterEnd, ChapterHeader, Frontier, Glossary, Prose, Section, useTries } from "@/components/Chapter";
+import { ChapterEnd, ChapterSteps, ChapterHeader, Frontier, Glossary, Prose, Section, useTries } from "@/components/Chapter";
 import { generate, show, train } from "@/lib/ngram";
 
 const CHAPTER = "making-things-up";
@@ -33,7 +33,7 @@ const CHECKS: [string, string][] = [
 export function ChapterView() {
   const { mark } = useTries(CHAPTER);
   return (
-    <article className="chapter stack loose">
+    <ChapterSteps>
       <ChapterHeader id={CHAPTER} lede={<>
         AI assistants sometimes state things that are false, calmly and in perfect sentences: fake quotes, invented studies, wrong dates.
         After the last five chapters you already know why. This chapter puts it together and shows you how to catch it.
@@ -86,7 +86,7 @@ export function ChapterView() {
       ]} />
 
       <ChapterEnd id={CHAPTER} />
-    </article>
+    </ChapterSteps>
   );
 }
 
