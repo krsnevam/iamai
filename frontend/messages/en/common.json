@@ -41,7 +41,8 @@
     "pause": "Pause",
     "resume": "Carry on",
     "stop": "Stop",
-    "noVoice": "This device has no voice for this language yet. To add one: on Android, Settings › Text-to-speech; on iPhone, Settings › Accessibility › Spoken Content › Voices."
+    "noVoice": "This device has no voice for this language yet. To add one: on Android, Settings › Text-to-speech; on iPhone, Settings › Accessibility › Spoken Content › Voices.",
+    "failed": "This browser could not read it aloud. Check the sound is on and the phone is not on silent. If it still does not work, open the page in Chrome (Android) or Safari (iPhone) rather than inside another app."
   },
   "glossary": {
     "title": "Words you now know"

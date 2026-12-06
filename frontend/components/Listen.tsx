@@ -9,6 +9,7 @@
  *   (otherwise a phone without a Kannada voice reads nothing, or reads Kannada with an English voice);
  * - it speaks one short sentence at a time (Chrome stops part-way through long passages);
  * - it keeps hold of the sentence being spoken (Chrome can otherwise lose it and never move on);
+ * - if a voice fails it tries again with the device's default, and if that fails too it says so instead of going quiet;
  * - "Pause" stops and remembers the sentence, "Carry on" starts that sentence again
  *   (the browser's own pause and resume do not work on Android).
  */
@@ -67,12 +68,12 @@ function subscribeVoices(cb: () => void) {
 const voiceCount = () => ("speechSynthesis" in window ? window.speechSynthesis.getVoices().length : -1);
 const noVoiceCount = () => -1;
 
-type Words = { pause: string; resume: string; stop: string; noVoice: string };
+type Words = { pause: string; resume: string; stop: string; noVoice: string; failed: string };
 
 export function Listen({ target, label, words }: { target: RefObject<HTMLElement | null>; label: string; words: Words }) {
   const voices = useSyncExternalStore(subscribeVoices, voiceCount, noVoiceCount);
   const [state, setState] = useState<"idle" | "playing" | "paused">("idle");
-  const [missing, setMissing] = useState(false);
+  const [problem, setProblem] = useState<"noVoice" | "failed" | null>(null);
   const run = useRef(0);
   const at = useRef(0);
   const queue = useRef<string[]>([]);
@@ -96,13 +97,17 @@ export function Listen({ target, label, words }: { target: RefObject<HTMLElement
     const voice = voiceFor(lang);
     // A page in Hindi or Kannada read by an English voice is gibberish: say what to do instead.
     if (!voice && !lang.startsWith("en") && synth.getVoices().length > 0) {
-      setMissing(true);
+      setProblem("noVoice");
       setState("idle");
       return;
     }
     const mine = ++run.current;
-    synth.cancel();
-    synth.resume(); // Chrome can be left paused, which silently holds back everything after
+    // Only cancel when something is playing: Chrome can drop speech asked for right after a cancel.
+    if (synth.speaking || synth.pending) synth.cancel();
+    if (synth.paused) synth.resume(); // a browser left paused silently holds back everything after
+    let spoke = false;
+    // Some voices fail on some devices. Before giving up, try again with less: no chosen voice, then no language.
+    let attempt = 0;
     const next = (k: number) => {
       if (mine !== run.current) return;
       at.current = k;
@@ -112,20 +117,25 @@ export function Listen({ target, label, words }: { target: RefObject<HTMLElement
         return setState("idle");
       }
       const u = new SpeechSynthesisUtterance(queue.current[k]);
-      u.lang = lang;
-      if (voice) u.voice = voice;
-      u.onend = () => next(k + 1);
+      if (attempt < 2) u.lang = lang;
+      if (voice && attempt < 1) u.voice = voice;
+      u.onstart = () => { spoke = true; };
+      u.onend = () => { spoke = true; next(k + 1); };
       u.onerror = (e) => {
         if (mine !== run.current || e.error === "interrupted" || e.error === "canceled") return;
-        if (e.error === "language-unavailable" || e.error === "voice-unavailable") setMissing(true);
+        if (!spoke && attempt < 2 && (lang.startsWith("en") || attempt < 1)) {
+          attempt += 1;
+          return next(k);
+        }
+        setProblem(e.error === "language-unavailable" || e.error === "voice-unavailable" ? "noVoice" : "failed");
         setState("idle");
       };
       speaking.current = u;
       synth.speak(u);
     };
     setState("playing");
-    // Chrome sometimes drops speech asked for in the same moment as a cancel; a short wait avoids it.
-    setTimeout(() => next(i), 60);
+    // Speak inside the tap itself: iPhones refuse speech that does not start straight from a tap.
+    next(i);
   }
 
   function play() {
@@ -133,7 +143,7 @@ export function Listen({ target, label, words }: { target: RefObject<HTMLElement
     if (!root) return;
     queue.current = sentences(root);
     if (!queue.current.length) return;
-    setMissing(false);
+    setProblem(null);
     speakFrom(0);
   }
 
@@ -156,7 +166,7 @@ export function Listen({ target, label, words }: { target: RefObject<HTMLElement
       {state === "playing" && <button className="btn secondary sm" onClick={pause}>{words.pause}</button>}
       {state === "paused" && <button className="btn secondary sm" onClick={() => speakFrom(at.current)}>{words.resume}</button>}
       {state !== "idle" && <button className="btn quiet sm" onClick={stop}>{words.stop}</button>}
-      {missing && <span className="small muted" role="status">{words.noVoice}</span>}
+      {problem && <span className="small muted" role="status">{words[problem]}</span>}
     </span>
   );
 }

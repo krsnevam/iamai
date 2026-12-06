@@ -41,7 +41,8 @@
     "pause": "ವಿರಾಮ",
     "resume": "ಮುಂದುವರಿಸಿ",
     "stop": "ನಿಲ್ಲಿಸಿ",
-    "noVoice": "ಈ ಫೋನ್ ಅಥವಾ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ ಇನ್ನೂ ಕನ್ನಡ ಧ್ವನಿ ಇಲ್ಲ. ಸೇರಿಸಲು: Android ನಲ್ಲಿ Settings › Text-to-speech ಗೆ ಹೋಗಿ ಕನ್ನಡ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ; iPhone ನಲ್ಲಿ Settings › Accessibility › Spoken Content › Voices ನಲ್ಲಿ ಕನ್ನಡ ಆಯ್ಕೆ ಮಾಡಿ."
+    "noVoice": "ಈ ಫೋನ್ ಅಥವಾ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ ಇನ್ನೂ ಕನ್ನಡ ಧ್ವನಿ ಇಲ್ಲ. ಸೇರಿಸಲು: Android ನಲ್ಲಿ Settings › Text-to-speech ಗೆ ಹೋಗಿ ಕನ್ನಡ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ; iPhone ನಲ್ಲಿ Settings › Accessibility › Spoken Content › Voices ನಲ್ಲಿ ಕನ್ನಡ ಆಯ್ಕೆ ಮಾಡಿ.",
+    "failed": "ಈ ಬ್ರೌಸರ್‌ಗೆ ಇದನ್ನು ಓದಿ ಹೇಳಲು ಆಗಲಿಲ್ಲ. ಸೌಂಡ್ ಆನ್ ಆಗಿದೆಯೇ, ಫೋನ್ ಸೈಲೆಂಟ್‌ನಲ್ಲಿ ಇಲ್ಲವೇ ಎಂದು ನೋಡಿ. ಆಗಲೂ ಕೆಲಸ ಮಾಡದಿದ್ದರೆ, ಈ ಪುಟವನ್ನು ಬೇರೆ ಆ್ಯಪ್‌ನ ಒಳಗೆ ಅಲ್ಲ, Chrome (Android) ಅಥವಾ Safari (iPhone) ನಲ್ಲಿ ತೆರೆಯಿರಿ."
   },
   "glossary": {
     "title": "ನಿಮಗೀಗ ಗೊತ್ತಿರುವ ಪದಗಳು"

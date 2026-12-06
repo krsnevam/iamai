@@ -41,7 +41,8 @@
     "pause": "रोकें",
     "resume": "आगे सुनें",
     "stop": "बंद करें",
-    "noVoice": "इस फ़ोन या कंप्यूटर में अभी हिंदी की आवाज़ नहीं है। जोड़ने के लिए: Android पर Settings › Text-to-speech में हिंदी डाउनलोड करें; iPhone पर Settings › Accessibility › Spoken Content › Voices में हिंदी चुनें।"
+    "noVoice": "इस फ़ोन या कंप्यूटर में अभी हिंदी की आवाज़ नहीं है। जोड़ने के लिए: Android पर Settings › Text-to-speech में हिंदी डाउनलोड करें; iPhone पर Settings › Accessibility › Spoken Content › Voices में हिंदी चुनें।",
+    "failed": "यह ब्राउज़र इसे पढ़कर नहीं सुना पाया। देख लें कि आवाज़ चालू है और फ़ोन साइलेंट पर नहीं है। फिर भी न चले, तो यह पेज किसी और ऐप के अंदर नहीं, बल्कि Chrome (Android) या Safari (iPhone) में खोलें।"
   },
   "glossary": {
     "title": "अब आप ये शब्द जानते हैं"
