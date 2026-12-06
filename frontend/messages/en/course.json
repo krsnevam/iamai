@@ -7,7 +7,7 @@
     "minutes": "{m} minutes",
     "change": "Pick a different route",
     "justUse": "Just want to use ChatGPT, Claude or Gemini better?",
-    "all": "All 9 chapters",
+    "all": "All 11 chapters",
     "chapterN": ", chapter {n}",
     "triesDone": "{n} of {total} tries done",
     "deeper": "Want to write code, or see what AI still can’t do? [Go deeper](/explore)."
@@ -158,6 +158,36 @@
         "Agree a family code word or a call-back rule before you need it.",
         "For any AI headline, ask: tested where, compared with what, and who says so?"
       ]
+    },
+    "claude-101": {
+      "title": "Claude 101: your first week",
+      "blurb": "A hands-on tour of Claude: give it a file, let it search the web, have it make things you can keep, and keep a whole topic in one project.",
+      "tries": {
+        "tour": "Try all four tools in the tour",
+        "which": "Pick the right tool for all five jobs",
+        "you": "See one question answered for three different people"
+      },
+      "points": [
+        "Claude works in a web browser at claude.ai and in apps for phones and computers.",
+        "Give it a file to work from the real text, and let it search the web for anything recent.",
+        "Artifacts are things it makes beside the chat: documents, tables, small tools. Projects keep files and chats on one topic together.",
+        "Tell it about yourself once in settings, and still check anything that matters."
+      ]
+    },
+    "claude-skills": {
+      "title": "Skills: teach Claude a job once",
+      "blurb": "Save how you like a regular job done, and Claude picks it up by itself next time. Watch it choose the right skill, then build your own by chatting.",
+      "tries": {
+        "shelf": "Send all four requests and watch which skill opens",
+        "file": "Ask for a file",
+        "build": "Build and save your own skill"
+      },
+      "points": [
+        "A skill is a set of instructions, sometimes with examples or files, for a job you do often.",
+        "Claude picks up a skill by itself when your request matches the skill’s description.",
+        "Ready-made skills make Word, Excel, PowerPoint and PDF files.",
+        "You can make your own skill just by chatting. Add skills only from people you trust, and keep passwords out of them."
+      ]
     }
   },
   "routes": {
@@ -168,8 +198,8 @@
     },
     "everyday": {
       "title": "I’m not technical. I want to use it well",
-      "text": "Ask better, check what you get, keep private things private, and spot fakes and scams.",
-      "then": "See all 9 chapters"
+      "text": "Ask better, get started with Claude and its skills, check what you get, and spot fakes and scams.",
+      "then": "See all 11 chapters"
     },
     "starting": {
       "title": "I’m starting out in tech",

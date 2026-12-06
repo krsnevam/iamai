@@ -7,6 +7,7 @@ import { fill } from "@/lib/locales";
 import en from "@/messages/en/everyday-ai.json";
 import hi from "@/messages/hi/everyday-ai.json";
 import kn from "@/messages/kn/everyday-ai.json";
+import { Scene, SCENE_ORDER } from "./Scenes";
 
 const CHAPTER = "everyday-ai";
 const MESSAGES = { en, hi, kn };
@@ -61,9 +62,10 @@ function Scenarios({ onDone }: { onDone: () => void }) {
         const chosen = p === undefined ? null : s.options[p];
         const right = p === BEST[i];
         return (
-          <div key={i} className="card stack tight">
+          <div key={i} className="card stack tight scenario">
             <h3>{s.title}</h3>
-            <p>{s.story}</p>
+            <Scene kind={SCENE_ORDER[i]} s={m.scenes} />
+            <p className="small">{s.story}</p>
             <div className="choices" role="group" aria-label={fill(m.groupLabel, { title: s.title })}>
               {s.options.map((o, j) => (
                 <button key={j} className={`choice ${p === j ? (right ? "right" : "wrong") : ""}`} disabled={right} aria-pressed={p === j}

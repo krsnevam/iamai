@@ -108,6 +108,26 @@ export const CHAPTERS: Chapter[] = [
       { id: "headline", text: "Decode both AI headlines" },
     ],
   },
+  {
+    id: "claude-101", number: 10, points: ["Claude works in a web browser at claude.ai and in apps for phones and computers.", "Give it a file to work from the real text, and let it search the web for anything recent.", "Artifacts are things it makes beside the chat: documents, tables, small tools. Projects keep files and chats on one topic together.", "Tell it about yourself once in settings, and still check anything that matters."],
+    title: "Claude 101: your first week", minutes: 15, kit: null,
+    blurb: "A hands-on tour of Claude: give it a file, let it search the web, have it make things you can keep, and keep a whole topic in one project.",
+    tries: [
+      { id: "tour", text: "Try all four tools in the tour" },
+      { id: "which", text: "Pick the right tool for all five jobs" },
+      { id: "you", text: "See one question answered for three different people" },
+    ],
+  },
+  {
+    id: "claude-skills", number: 11, points: ["A skill is a set of instructions, sometimes with examples or files, for a job you do often.", "Claude picks up a skill by itself when your request matches the skill’s description.", "Ready-made skills make Word, Excel, PowerPoint and PDF files.", "You can make your own skill just by chatting. Add skills only from people you trust, and keep passwords out of them."],
+    title: "Skills: teach Claude a job once", minutes: 15, kit: null,
+    blurb: "Save how you like a regular job done, and Claude picks it up by itself next time. Watch it choose the right skill, then build your own by chatting.",
+    tries: [
+      { id: "shelf", text: "Send all four requests and watch which skill opens" },
+      { id: "file", text: "Ask for a file" },
+      { id: "build", text: "Build and save your own skill" },
+    ],
+  },
 ];
 
 export const chapter = (id: string) => CHAPTERS.find((c) => c.id === id)!;
@@ -133,7 +153,7 @@ export const LESSON_PRACTICE: Record<string, Practice> = {
 
 /**
  * Routes through the course for different readers. A route is a short, ordered pick of chapters, so nobody has to
- * face all nine at once. `then` is where the route hands over when its last chapter is done.
+ * face all eleven at once. `then` is where the route hands over when its last chapter is done.
  */
 export type Route = { id: string; title: string; text: string; chapters: string[]; then: { href: string; label: string } };
 export const ROUTES: Route[] = [
@@ -145,9 +165,9 @@ export const ROUTES: Route[] = [
   },
   {
     id: "everyday", title: "I’m not technical. I want to use it well",
-    text: "Ask better, check what you get, keep private things private, and spot fakes and scams.",
-    chapters: ["using-ai-well", "making-things-up", "everyday-ai"],
-    then: { href: "/course", label: "See all 9 chapters" },
+    text: "Ask better, get started with Claude and its skills, check what you get, and spot fakes and scams.",
+    chapters: ["using-ai-well", "claude-101", "claude-skills", "making-things-up", "everyday-ai"],
+    then: { href: "/course", label: "See all 11 chapters" },
   },
   {
     id: "starting", title: "I’m starting out in tech",

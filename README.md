@@ -17,7 +17,7 @@ knowledge graph.
 open-problem map. Learners can save a copy of their progress and load it on another device ("Your data" under
 "Go deeper"). Builds before this one stored learner tables on the server; they are dropped on startup.
 
-**Three languages.** The home page and the nine course chapters are in English, Hindi (`/hi`) and Kannada (`/kn`), with
+**Three languages.** The home page and the eleven course chapters are in English, Hindi (`/hi`) and Kannada (`/kn`), with
 a switch in the header, a Listen button that reads each step aloud in that language, and WhatsApp and LinkedIn share
 buttons that keep the reader's language. The text lives in `frontend/messages/<language>/`; the Hindi and Kannada are
 first drafts and corrections from native speakers are welcome (see [CONTRIBUTING.md](CONTRIBUTING.md)). The site can

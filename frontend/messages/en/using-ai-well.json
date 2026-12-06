@@ -17,15 +17,40 @@
     "count": "({n} of {total} ingredients)",
     "copyRequest": "Copy request",
     "typicalReply": "A typical reply",
-    "levels": ["Generic", "Better", "Ready to use"],
+    "levels": [
+      "Generic",
+      "Better",
+      "Ready to use"
+    ],
     "ingredients": {
-      "context": { "name": "The situation", "help": "What’s going on, and anything it can’t guess." },
-      "goal": { "name": "What you want", "help": "The result you’re after, not just the topic." },
-      "audience": { "name": "Who it’s for", "help": "Who will read it, and what they already know." },
-      "format": { "name": "What it should look like", "help": "Length, layout, tone." },
-      "example": { "name": "An example", "help": "Something you like, to copy the style of." },
-      "avoid": { "name": "What to avoid", "help": "Things you don’t want." },
-      "questions": { "name": "Ask me first", "help": "Let it ask what it needs before it answers." }
+      "context": {
+        "name": "The situation",
+        "help": "What’s going on, and anything it can’t guess."
+      },
+      "goal": {
+        "name": "What you want",
+        "help": "The result you’re after, not just the topic."
+      },
+      "audience": {
+        "name": "Who it’s for",
+        "help": "Who will read it, and what they already know."
+      },
+      "format": {
+        "name": "What it should look like",
+        "help": "Length, layout, tone."
+      },
+      "example": {
+        "name": "An example",
+        "help": "Something you like, to copy the style of."
+      },
+      "avoid": {
+        "name": "What to avoid",
+        "help": "Things you don’t want."
+      },
+      "questions": {
+        "name": "Ask me first",
+        "help": "Let it ask what it needs before it answers."
+      }
     },
     "tasks": {
       "email": {
@@ -82,19 +107,41 @@
           "Happy to help. Which country are you in? Pension rules differ a lot.\n\n(After you answer, you get a plain-English explanation: what a workplace pension is, why your employer’s top-up is like free money, a worked example of £100 a month growing over 30 years, and three questions for HR. No advice on what you should do.)"
         ]
       }
-    }
+    },
+    "add": "Add to your message",
+    "send": "Send",
+    "sendAgain": "Send again",
+    "assistant": "AI assistant",
+    "typing": "Writing a reply"
   },
   "spot": {
     "kicker": "3 · Practice",
     "title": "What’s missing?",
     "lead": "**Each of these requests will get a poor answer. Pick what it is missing.**",
     "group": "What is missing?",
-    "options": ["Who it’s for", "Details of the situation", "The thing itself", "What you’re trying to achieve"],
+    "options": [
+      "Who it’s for",
+      "Details of the situation",
+      "The thing itself",
+      "What you’re trying to achieve"
+    ],
     "items": [
-      { "prompt": "Summarise this.", "why": "Nothing was pasted in, so it would summarise something it imagines. Paste the text, or attach the file." },
-      { "prompt": "Write a speech for my sister’s wedding.", "why": "It doesn’t know your sister, a funny story or how long the speech should be, so you’d get something that could be about anyone." },
-      { "prompt": "Explain how vaccines work.", "why": "An explanation for a 10-year-old and one for a nursing student are very different. Say who it’s for." },
-      { "prompt": "Make my CV better.", "why": "Better for what? Say which job you’re applying for, and paste the advert so it can tailor the CV." }
+      {
+        "prompt": "Summarise this.",
+        "why": "Nothing was pasted in, so it would summarise something it imagines. Paste the text, or attach the file."
+      },
+      {
+        "prompt": "Write a speech for my sister’s wedding.",
+        "why": "It doesn’t know your sister, a funny story or how long the speech should be, so you’d get something that could be about anyone."
+      },
+      {
+        "prompt": "Explain how vaccines work.",
+        "why": "An explanation for a 10-year-old and one for a nursing student are very different. Say who it’s for."
+      },
+      {
+        "prompt": "Make my CV better.",
+        "why": "Better for what? Say which job you’re applying for, and paste the advert so it can tailor the CV."
+      }
     ],
     "yes": "Yes.",
     "no": "Not quite, try again."
@@ -103,12 +150,36 @@
     "kicker": "4 · Habits",
     "title": "Six habits of people who get great results",
     "items": [
-      { "title": "It’s a conversation, not a search box", "body": "The first answer is a draft. Tell it what to change.", "example": "“Shorter.” “Friendlier.” “Give me three different versions.”" },
-      { "title": "Let it interview you", "body": "When you’re not sure what to say, let it ask.", "example": "“Ask me questions one at a time until you have what you need.”" },
-      { "title": "Ask it to argue with you", "body": "Assistants tend to agree (chapter 5). Ask for the other side.", "example": "“What are the strongest arguments against my plan?”" },
-      { "title": "Use it as an editor, not just a writer", "body": "Your own words plus its feedback often beat its first draft.", "example": "“Here’s my draft. What would a tough editor change, and why?”" },
-      { "title": "Give it the source", "body": "It invents less when the answer is in front of it (chapter 6).", "example": "“Using only the letter below, explain what I need to do and by when.”" },
-      { "title": "Start fresh when it drifts", "body": "Long chats lose track of early details (chapter 4).", "example": "Open a new chat and paste a short summary of what matters." }
+      {
+        "title": "It’s a conversation, not a search box",
+        "body": "The first answer is a draft. Tell it what to change.",
+        "example": "“Shorter.” “Friendlier.” “Give me three different versions.”"
+      },
+      {
+        "title": "Let it interview you",
+        "body": "When you’re not sure what to say, let it ask.",
+        "example": "“Ask me questions one at a time until you have what you need.”"
+      },
+      {
+        "title": "Ask it to argue with you",
+        "body": "Assistants tend to agree (chapter 5). Ask for the other side.",
+        "example": "“What are the strongest arguments against my plan?”"
+      },
+      {
+        "title": "Use it as an editor, not just a writer",
+        "body": "Your own words plus its feedback often beat its first draft.",
+        "example": "“Here’s my draft. What would a tough editor change, and why?”"
+      },
+      {
+        "title": "Give it the source",
+        "body": "It invents less when the answer is in front of it (chapter 6).",
+        "example": "“Using only the letter below, explain what I need to do and by when.”"
+      },
+      {
+        "title": "Start fresh when it drifts",
+        "body": "Long chats lose track of early details (chapter 4).",
+        "example": "Open a new chat and paste a short summary of what matters."
+      }
     ]
   },
   "limits": {
@@ -138,12 +209,30 @@
     "title": "Ready-made requests",
     "lead": "Copy one, fill in the [brackets], and paste it into whichever assistant you use.",
     "items": [
-      { "title": "Explain something to me", "text": "Explain [topic] to me. I’m a complete beginner and I want to understand it well enough to [why you need it]. Use everyday language and one real-life example. Then ask me two questions to check I understood." },
-      { "title": "Understand a letter or document", "text": "Below is a [letter / contract / report] I received. Using only what it says, tell me in plain language: what it’s about, what I need to do, and by when. List anything that is unclear or that I should ask about.\n\n[paste the text here, with names, account numbers and other private details removed]" },
-      { "title": "Draft a message", "text": "Help me write a [email / text / letter] to [who] about [what]. The situation: [details]. I want them to [the result you want]. Tone: [friendly / formal / firm]. Keep it under [number] words. Ask me anything you need first." },
-      { "title": "Help me decide", "text": "I’m deciding between [option A] and [option B]. What matters most to me: [your priorities]. My situation: [details]. Make a simple table comparing them on what matters to me, then tell me which questions I should answer before deciding. Don’t decide for me." },
-      { "title": "Practise a conversation", "text": "I have a [job interview / difficult conversation with someone] coming up about [topic]. Play the role of [the other person]. Ask me one question at a time and wait for my answer. After five questions, give me honest feedback on what I did well and what to improve." },
-      { "title": "Check my work", "text": "Here is my [essay / CV / plan]. It’s for [who] and the goal is [goal]. Be honest and specific: what are the three biggest weaknesses, and how would you fix each one? Don’t rewrite the whole thing.\n\n[paste your work here]" }
+      {
+        "title": "Explain something to me",
+        "text": "Explain [topic] to me. I’m a complete beginner and I want to understand it well enough to [why you need it]. Use everyday language and one real-life example. Then ask me two questions to check I understood."
+      },
+      {
+        "title": "Understand a letter or document",
+        "text": "Below is a [letter / contract / report] I received. Using only what it says, tell me in plain language: what it’s about, what I need to do, and by when. List anything that is unclear or that I should ask about.\n\n[paste the text here, with names, account numbers and other private details removed]"
+      },
+      {
+        "title": "Draft a message",
+        "text": "Help me write a [email / text / letter] to [who] about [what]. The situation: [details]. I want them to [the result you want]. Tone: [friendly / formal / firm]. Keep it under [number] words. Ask me anything you need first."
+      },
+      {
+        "title": "Help me decide",
+        "text": "I’m deciding between [option A] and [option B]. What matters most to me: [your priorities]. My situation: [details]. Make a simple table comparing them on what matters to me, then tell me which questions I should answer before deciding. Don’t decide for me."
+      },
+      {
+        "title": "Practise a conversation",
+        "text": "I have a [job interview / difficult conversation with someone] coming up about [topic]. Play the role of [the other person]. Ask me one question at a time and wait for my answer. After five questions, give me honest feedback on what I did well and what to improve."
+      },
+      {
+        "title": "Check my work",
+        "text": "Here is my [essay / CV / plan]. It’s for [who] and the goal is [goal]. Be honest and specific: what are the three biggest weaknesses, and how would you fix each one? Don’t rewrite the whole thing.\n\n[paste your work here]"
+      }
     ]
   },
   "frontier": {

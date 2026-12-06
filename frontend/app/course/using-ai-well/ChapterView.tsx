@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChapterEnd, ChapterSteps, ChapterHeader, CopyButton, Frontier, Prose, Section, useTries } from "@/components/Chapter";
 import { Rich, useMessages } from "@/lib/i18n";
 import { fill } from "@/lib/locales";
@@ -29,15 +29,13 @@ export function ChapterView() {
     <ChapterSteps>
       <ChapterHeader id={CHAPTER} lede={m.lede} />
 
-      <Section id="idea" kicker={m.idea.kicker} title={m.idea.title}>
+      {/* The idea and the chat that shows it are one step, so the chapter opens with something to do. */}
+      <Section id="build" kicker={m.idea.kicker} title={m.idea.title}>
         <Prose>
           <p>{m.idea.p1}</p>
           <p>{m.idea.p2}</p>
+          <p><Rich text={m.build.lead} /></p>
         </Prose>
-      </Section>
-
-      <Section id="build" kicker={m.build.kicker} title={m.build.title}>
-        <Prose><p><Rich text={m.build.lead} /></p></Prose>
         <Builder onBuilt={() => mark("built")} onCopied={() => mark("copied")} />
         <p className="tiny muted">{m.build.note}</p>
       </Section>
@@ -93,44 +91,89 @@ export function ChapterView() {
   );
 }
 
+/**
+ * A chat with a pretend assistant. The reader adds details to their message, presses Send, and watches the reply
+ * type itself out: generic for a bare request, ready to use once the details are there. The replies are written
+ * examples (the note under the chat says so), not live AI.
+ */
 function Builder({ onBuilt, onCopied }: { onBuilt: () => void; onCopied: () => void }) {
   const m = useMessages(MESSAGES).build;
   const [taskId, setTaskId] = useState<TaskId>(TASKS[0]);
   const [on, setOn] = useState<Ingredient[]>([]);
+  const [fresh, setFresh] = useState<Ingredient | null>(null);
+  const [sent, setSent] = useState<{ level: number; text: string } | null>(null);
+  const [shown, setShown] = useState(0);
+  const [thinking, setThinking] = useState(false);
   const task = m.tasks[taskId];
-  const prompt = [task.bare, ...INGREDIENTS.filter((i) => on.includes(i)).map((i) => task.parts[i])].join(" ");
   const level = on.length >= 5 ? 2 : on.length >= 2 ? 1 : 0;
+  const end = useRef<HTMLDivElement>(null);
+
+  // Type the reply out a few letters at a time, after a moment of "writing" dots.
+  useEffect(() => {
+    if (!sent) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const t = setTimeout(() => { setThinking(false); setShown(sent.text.length); }, 0);
+      return () => clearTimeout(t);
+    }
+    let timer: ReturnType<typeof setInterval> | undefined;
+    const wait = setTimeout(() => {
+      setThinking(false);
+      timer = setInterval(() => setShown((n) => {
+        if (n >= sent.text.length) { clearInterval(timer); return n; }
+        return n + 4;
+      }), 16);
+    }, 700);
+    return () => { clearTimeout(wait); clearInterval(timer); };
+  }, [sent]);
+
+  useEffect(() => { end.current?.scrollIntoView({ block: "nearest" }); }, [shown, thinking]);
+
+  const reset = () => { setSent(null); setShown(0); };
   const toggle = (id: Ingredient) => {
     const next = on.includes(id) ? on.filter((x) => x !== id) : [...on, id];
     setOn(next);
+    setFresh(next.includes(id) ? id : null);
+    reset();
     if (next.length >= 5) onBuilt();
   };
+  const send = () => { setThinking(true); setShown(0); setSent({ level, text: task.replies[level] }); };
+  const parts = INGREDIENTS.filter((i) => on.includes(i));
+  const prompt = [task.bare, ...parts.map((i) => task.parts[i])].join(" ");
+
   return (
-    <div className="card stack">
+    <div className="card stack cw">
       <div className="row" role="group" aria-label={m.chooseTask}>
-        {TASKS.map((id) => <button key={id} className={`btn sm ${id === taskId ? "" : "secondary"}`} aria-pressed={id === taskId} onClick={() => setTaskId(id)}>{m.tasks[id].label}</button>)}
+        {TASKS.map((id) => <button key={id} className={`btn sm ${id === taskId ? "" : "secondary"}`} aria-pressed={id === taskId} onClick={() => { setTaskId(id); reset(); }}>{m.tasks[id].label}</button>)}
       </div>
-      <div className="builder">
-        <fieldset className="play-group">
-          <legend className="label">{m.ingredientsLabel}</legend>
-          {INGREDIENTS.map((id) => (
-            <label key={id} className="choice">
-              <input type="checkbox" checked={on.includes(id)} onChange={() => toggle(id)} />
-              <span><b>{m.ingredients[id].name}</b><br /><span className="tiny muted">{m.ingredients[id].help}</span></span>
-            </label>
-          ))}
-        </fieldset>
-        <div className="stack">
-          <div className="stack tight">
-            <div className="row between">
-              <span className="label">{m.yourRequest} <span className="num">{fill(m.count, { n: on.length, total: INGREDIENTS.length })}</span></span>
-              <CopyButton text={prompt} label={m.copyRequest} onCopied={onCopied} />
-            </div>
-            <p className="prompt-box">{prompt}</p>
+      <div className="cw-win">
+        <div className="cw-head"><span className="dot" aria-hidden="true" />{m.assistant}</div>
+        <div className="cw-msgs" aria-live="polite">
+          <div className="cw-msg me">
+            {task.bare}
+            {parts.map((i) => <span key={i} className={i === fresh ? "added" : undefined}> {task.parts[i]}</span>)}
           </div>
-          <div className="stack tight">
-            <span className="label">{m.typicalReply} <span className={`badge ${LEVEL_BADGE[level]}`}>{m.levels[level]}</span></span>
-            <div className="bubble reply-box" key={`${taskId}-${level}`}>{task.replies[level]}</div>
+          {sent && thinking && <div className="cw-msg ai typing" aria-label={m.typing}><i /><i /><i /></div>}
+          {sent && !thinking && (
+            <div className="cw-msg ai">
+              <span className={`badge ${LEVEL_BADGE[sent.level]}`}>{m.levels[sent.level]}</span>
+              <div className="reply">{sent.text.slice(0, shown)}{shown < sent.text.length && <span className="caret" aria-hidden="true" />}</div>
+            </div>
+          )}
+          <div ref={end} />
+        </div>
+        <div className="cw-compose">
+          <span className="tiny muted">{m.add} <span className="num">{fill(m.count, { n: on.length, total: INGREDIENTS.length })}</span></span>
+          <div className="chips">
+            {INGREDIENTS.map((id) => (
+              <label key={id} className="chip" title={m.ingredients[id].help}>
+                <input type="checkbox" checked={on.includes(id)} onChange={() => toggle(id)} />
+                <span>{m.ingredients[id].name}</span>
+              </label>
+            ))}
+          </div>
+          <div className="row between">
+            <CopyButton text={prompt} label={m.copyRequest} onCopied={onCopied} />
+            <button className={`btn ${sent ? "secondary" : "pulse"}`} onClick={send}>{sent ? m.sendAgain : m.send} ➤</button>
           </div>
         </div>
       </div>

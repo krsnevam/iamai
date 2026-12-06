@@ -99,7 +99,46 @@
           }
         ]
       }
-    ]
+    ],
+    "scenes": {
+      "call": {
+        "name": "Son",
+        "status": "Incoming call…",
+        "line": "Mum, it’s me… I’ve had an accident. I need £900 right now. Please don’t tell anyone.",
+        "decline": "Decline",
+        "accept": "Accept"
+      },
+      "video": {
+        "channel": "Money Today",
+        "sponsored": "Sponsored",
+        "caption": "Double your money in 30 days",
+        "cta": "Download the app"
+      },
+      "email": {
+        "from": "Your Bank",
+        "subject": "Unusual activity on your account",
+        "body": "Dear Alex, we noticed unusual activity on your account. To keep it safe, please confirm your details within 24 hours.",
+        "button": "Confirm my details"
+      },
+      "reviews": {
+        "product": "Wireless earbuds",
+        "count": "2,000 reviews",
+        "weeks": "Reviews each week",
+        "quotes": [
+          "Amazing product, highly recommend, five stars!",
+          "Amazing product! Highly recommend. 5 stars.",
+          "Highly recommend, amazing product, five stars."
+        ]
+      },
+      "photo": {
+        "text": "SHOCKING: look what just happened. Share before they delete it!",
+        "shares": "48k shares",
+        "comments": [
+          "This is outrageous!!",
+          "Who is responsible?!"
+        ]
+      }
+    }
   },
   "plan": {
     "kicker": "2 · Make a plan",

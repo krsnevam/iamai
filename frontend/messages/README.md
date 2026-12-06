@@ -1,6 +1,6 @@
 # Translations
 
-The home page, the course list and the nine chapters are available in English, Hindi (`hi`) and Kannada (`kn`).
+The home page, the course list and the eleven chapters are available in English, Hindi (`hi`) and Kannada (`kn`).
 Everything behind "Go deeper" is English only.
 
 Each part of the site keeps its text in `messages/<language>/<name>.json`. The three copies of a file have exactly

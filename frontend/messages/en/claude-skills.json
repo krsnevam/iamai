@@ -1,0 +1,146 @@
+{
+  "lede": "If you explain the same thing to an assistant every week (your report layout, your shop’s tone, how your family likes its recipes), a skill saves you repeating yourself. A skill is a set of instructions, sometimes with examples or files, that Claude picks up by itself when a task matches.",
+  "shelf": {
+    "kicker": "1 · How it works",
+    "title": "The right skill at the right moment",
+    "why": "Each skill has a short description saying when to use it. When you ask for something, Claude compares your request with those descriptions and opens only the skill that fits. The others stay closed, so having many skills doesn’t get in the way.",
+    "try": "**Try it: send each request and watch which skill Claude picks up.**",
+    "shelfLabel": "Your skills",
+    "useWhen": "Use when",
+    "noMatch": "No skill matched, so Claude answered normally.",
+    "send": "Send",
+    "skills": [
+      {
+        "name": "Monthly team report",
+        "when": "writing our monthly team report",
+        "inside": "Our 4 headings · numbers in a table · one page"
+      },
+      {
+        "name": "Shop posts",
+        "when": "writing social media posts for our sweet shop",
+        "inside": "Friendly and short · always mention today’s special"
+      },
+      {
+        "name": "Family recipes",
+        "when": "writing recipes for our family",
+        "inside": "Vegetarian · less oil · measures in cups"
+      }
+    ],
+    "requests": [
+      {
+        "ask": "Write this month’s report from these notes.",
+        "reply": "Here is the report under our four headings: Highlights, Numbers, Problems, Next month. The numbers are in a table, and it fits on one page."
+      },
+      {
+        "ask": "Post about today’s special: coconut barfi.",
+        "reply": "Fresh out of the kitchen: today’s special is coconut barfi! Soft, sweet and gone by evening. Come early!"
+      },
+      {
+        "ask": "How do I make a quick dal for four?",
+        "reply": "Quick dal for four: 1 cup red lentils, 3 cups water, 1 teaspoon oil. Cook the lentils until soft, then add a little oil with cumin, garlic and tomato."
+      },
+      {
+        "ask": "What is the capital of Australia?",
+        "reply": "Canberra."
+      }
+    ]
+  },
+  "files": {
+    "kicker": "2 · Ready-made skills",
+    "title": "Ask for a file",
+    "why": "Claude comes with skills for making Word documents, Excel spreadsheets, PowerPoint slides and PDFs. For these, file creation has to be switched on in Claude’s settings. You then download the file and open it as usual.",
+    "try": "**Try it: choose a file to ask for.**",
+    "making": "Making your file",
+    "ready": "Ready to download",
+    "kinds": [
+      {
+        "label": "A Word letter",
+        "ask": "Write a letter to the council about the broken streetlight, as a Word document.",
+        "file": "streetlight-letter.docx"
+      },
+      {
+        "label": "An Excel budget",
+        "ask": "Make a monthly household budget as an Excel spreadsheet.",
+        "file": "household-budget.xlsx"
+      },
+      {
+        "label": "PowerPoint slides",
+        "ask": "Make five slides about our school’s sports day for the parents’ meeting.",
+        "file": "sports-day.pptx"
+      },
+      {
+        "label": "A PDF flyer",
+        "ask": "Make a one-page flyer for our yoga class as a PDF.",
+        "file": "yoga-class.pdf"
+      }
+    ]
+  },
+  "build": {
+    "kicker": "3 · Make your own",
+    "title": "Build a skill by chatting",
+    "why": "You don’t need to write any code. Start a new chat, say what you want a skill for, and answer Claude’s questions. Add an example if you have one. Claude writes the skill (it has a skill for making skills, called skill-creator), and you save it to your list.",
+    "try": "**Try it: you are a teacher who writes to parents every week. Answer Claude’s questions and watch your skill take shape.**",
+    "start": "I’d like a skill for my weekly message to parents.",
+    "card": "Weekly message to parents",
+    "cardWhen": "Use when writing the weekly message to parents",
+    "save": "Save skill",
+    "saved": "Saved to your skills",
+    "again": "Start again",
+    "test": "Write this week’s message: we learned fractions, and the school trip is on Friday.",
+    "questions": [
+      {
+        "q": "Who reads it, and how?",
+        "label": "Readers",
+        "options": [
+          "Busy parents, mostly on their phones",
+          "Other teachers",
+          "The head teacher"
+        ]
+      },
+      {
+        "q": "What must every message include?",
+        "label": "Always include",
+        "options": [
+          "What we learned, what’s coming, one thing to try at home",
+          "Only dates and deadlines",
+          "A long, detailed report"
+        ]
+      },
+      {
+        "q": "What tone do you want?",
+        "label": "Tone",
+        "options": [
+          "Warm and short, no jargon",
+          "Formal",
+          "Light and funny"
+        ]
+      },
+      {
+        "q": "Do you have an example you like?",
+        "label": "Example",
+        "options": [
+          "Yes: last term’s best message",
+          "Not yet"
+        ]
+      }
+    ],
+    "result": "Hello families! This week we learned fractions, cutting paper pizzas into halves and quarters. Coming up: our school trip on Friday (packed lunch, please). At home: ask your child to share a snack into equal parts. Thank you!"
+  },
+  "safe": {
+    "kicker": "4 · Use skills safely",
+    "title": "Good habits",
+    "items": [
+      "**Only add skills from people you trust.** A skill can include instructions, and even small programs that Claude runs.",
+      "**Keep passwords and private details out of skills.** Anyone you share a skill with gets everything in it.",
+      "**Test a new skill on a real task** and read the result before you rely on it.",
+      "**Skills need the right plan and settings, and the details change.** Anthropic’s [skills page](https://claude.com/docs/skills/how-to) has the current steps. ChatGPT and Gemini have similar ideas, called GPTs and Gems."
+    ]
+  },
+  "frontier": {
+    "intro": "Skills let an assistant follow instructions and run small programs written by someone else. Making that safe is still an open problem.",
+    "saw": {
+      "agent-security": "You saw that a skill’s instructions are followed without you reading them each time.",
+      "overreliance": "You saw how easy it is to let a saved skill do the thinking."
+    }
+  }
+}

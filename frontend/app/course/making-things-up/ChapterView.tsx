@@ -63,37 +63,53 @@ export function ChapterView() {
   );
 }
 
+/** One statement at a time, as a card that flips to show the answer; dots along the top keep the score. */
 function Quiz({ onDone }: { onDone: () => void }) {
   const m = useMessages(MESSAGES).spot;
-  const [ans, setAns] = useState<Record<number, boolean>>({});
-  const right = REAL.filter((real, i) => i in ans && ans[i] === real).length;
-  const answer = (i: number, real: boolean) => {
-    const next = { ...ans, [i]: real };
+  const [ans, setAns] = useState<boolean[]>([]);
+  const [at, setAt] = useState(0);
+  const done = at >= REAL.length;
+  const right = ans.filter((a, i) => a === REAL[i]).length;
+  const answered = ans.length > at;
+  const answer = (real: boolean) => {
+    const next = [...ans.slice(0, at), real];
     setAns(next);
-    if (Object.keys(next).length === REAL.length) onDone();
+    if (next.length === REAL.length) onDone();
   };
+  const c = m.claims[Math.min(at, REAL.length - 1)];
+  const ok = ans[at] === REAL[at];
   return (
-    <div className="stack">
-      {REAL.map((real, i) => {
-        const c = m.claims[i];
-        const a = ans[i];
-        const has = i in ans;
-        return (
-          <div key={i} className={`card stack tight ${has ? (a === real ? "quiz-right" : "quiz-wrong") : ""}`}>
-            <p>&ldquo;{c.text}&rdquo;</p>
-            {!has ? (
-              <div className="row">
-                <button className="btn secondary sm" onClick={() => answer(i, true)}>{m.real}</button>
-                <button className="btn secondary sm" onClick={() => answer(i, false)}>{m.madeUp}</button>
-              </div>
-            ) : (
-              <p className="small" role="status"><b>{a === real ? m.right : m.notQuite}</b> {c.why}</p>
-            )}
+    <div className="flipgame stack">
+      <div className="row between">
+        <span className="small muted num">{done ? fill(m.score, { right, total: REAL.length }) : fill(m.card, { i: at + 1, n: REAL.length })}</span>
+        <span className="scoredots" aria-hidden="true">
+          {REAL.map((real, i) => <i key={i} className={i < ans.length ? (ans[i] === real ? "ok" : "no") : i === at ? "now" : ""} />)}
+        </span>
+      </div>
+      {done ? (
+        <div className="note info stack tight" role="status">
+          <p className="bigscore num">{right} / {REAL.length}</p>
+          <p>{m.scoreNote}</p>
+          <div className="row"><button className="btn secondary" onClick={() => { setAns([]); setAt(0); }}>{m.again}</button></div>
+        </div>
+      ) : (
+        <div className={`flip ${answered ? "turned" : ""}`} key={at}>
+          <div className="face front card" aria-hidden={answered}>
+            <p className="claim">&ldquo;{c.text}&rdquo;</p>
+            <div className="row bigchoices">
+              <button className="btn secondary" onClick={() => answer(true)} disabled={answered}>{m.real}</button>
+              <button className="btn secondary" onClick={() => answer(false)} disabled={answered}>{m.madeUp}</button>
+            </div>
           </div>
-        );
-      })}
-      {Object.keys(ans).length === REAL.length && (
-        <p className="note info"><strong>{fill(m.score, { right, total: REAL.length })}</strong> {m.scoreNote}</p>
+          <div className={`face back card ${ok ? "quiz-right" : "quiz-wrong"}`} aria-hidden={!answered} role="status">
+            {answered && <>
+              <p className="verdict"><b>{ok ? m.right : m.notQuite}</b> <span className={`badge ${REAL[at] ? "ok" : "bad"}`}>{REAL[at] ? m.real : m.madeUp}</span></p>
+              <p className="small muted">&ldquo;{c.text}&rdquo;</p>
+              <p>{c.why}</p>
+              <div className="row"><button className="btn" onClick={() => setAt(at + 1)}>{at === REAL.length - 1 ? m.seeScore : m.next}</button></div>
+            </>}
+          </div>
+        </div>
       )}
     </div>
   );

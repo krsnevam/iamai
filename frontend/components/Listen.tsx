@@ -16,7 +16,8 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 
 const READABLE = "h2, h3, p, li, dt, dd, blockquote";
-const SKIP = "button, figure, canvas, nav, details, textarea, pre, .kicker, .label, .tiny, [aria-hidden='true'], .sr-only, [data-noread]";
+// Folded explanation (details.more) is still read aloud; other dropdowns, such as answers to reveal, are not.
+const SKIP = "button, figure, canvas, nav, details:not(.more), summary, textarea, pre, .kicker, .label, .tiny, [aria-hidden='true'], .sr-only, [data-noread]";
 const LANG: Record<string, string> = { en: "en-GB", hi: "hi-IN", kn: "kn-IN" };
 const LONGEST = 180;
 
@@ -41,7 +42,8 @@ function sentences(root: HTMLElement): string[] {
   const parts: string[] = [];
   root.querySelectorAll<HTMLElement>(READABLE).forEach((el) => {
     if (el.closest(SKIP) || el.parentElement?.closest(READABLE)) return;
-    const text = (el.innerText || "").replace(/\s+/g, " ").trim();
+    // A closed dropdown's text is not rendered, so innerText is empty there: read its source text instead.
+    const text = ((el.closest("details:not([open])") ? el.textContent : el.innerText) || "").replace(/\s+/g, " ").trim();
     if (text) parts.push(/[.!?:…”"।]$/.test(text) ? text : `${text}.`);
   });
   return parts.flatMap(pieces).filter((t) => /[\p{L}\p{N}]/u.test(t));

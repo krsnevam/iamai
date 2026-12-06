@@ -35,7 +35,11 @@
         "text": "Honey found in ancient Egyptian tombs was still edible.",
         "why": "True. Honey’s low water content and acidity keep bacteria out."
       }
-    ]
+    ],
+    "card": "Card {i} of {n}",
+    "next": "Next card",
+    "seeScore": "See your score",
+    "again": "Play again"
   },
   "why": {
     "kicker": "2 · Where it comes from",
@@ -78,9 +82,18 @@
     "practice": "Want practice? In [Break the AI](/nuance/nuance-hallucination) you can try to get a practice assistant to make things up, and learn to spot it."
   },
   "glossary": [
-    { "word": "Hallucination", "meaning": "A fluent, confident answer that is false or made up." },
-    { "word": "Grounding", "meaning": "Giving the model the source material and asking it to answer from that only." },
-    { "word": "Calibration", "meaning": "Being exactly as confident as the evidence allows. Models are often not." }
+    {
+      "word": "Hallucination",
+      "meaning": "A fluent, confident answer that is false or made up."
+    },
+    {
+      "word": "Grounding",
+      "meaning": "Giving the model the source material and asking it to answer from that only."
+    },
+    {
+      "word": "Calibration",
+      "meaning": "Being exactly as confident as the evidence allows. Models are often not."
+    }
   ],
   "frontier": {
     "hallucination-factuality": "Your fact machine produced false capitals in perfect sentences. Getting large models to know when they don’t know, and say so, is one of the most active research areas.",

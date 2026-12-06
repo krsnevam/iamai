@@ -87,5 +87,13 @@
     "end": "(end of line)",
     "undo": "Undo",
     "again": "Start again"
+  },
+  "fold": {
+    "why": "Read the explanation",
+    "shows": "What this shows",
+    "more": "Read more"
+  },
+  "chat": {
+    "typing": "Writing a reply"
   }
 }

@@ -1,0 +1,124 @@
+{
+  "lede": "Claude is an AI assistant made by the company Anthropic. You can use it in a web browser at claude.ai, or in its apps for phones and computers. This chapter is a hands-on tour of what it does beyond chatting, and which tool fits which job.",
+  "tour": {
+    "kicker": "1 · A quick tour",
+    "title": "Four things beyond chatting",
+    "why": "Most people only ever type questions. Claude can also read a file you give it, look things up on the web, make things you can keep, and hold everything about one topic together. Other assistants, such as ChatGPT and Gemini, have similar tools under different names.",
+    "try": "**Try it: tap each button below the chat to see what it does.**",
+    "note": "A simplified picture, not the real app. The buttons move as the app changes; the ideas stay the same.",
+    "window": "Claude",
+    "pick": "Tap a tool to try it",
+    "seen": "{n} of {total} tried",
+    "tools": {
+      "file": {
+        "name": "Add a file",
+        "file": "electricity-bill.pdf",
+        "ask": "Here is my electricity bill. Why is it so much higher than last month?",
+        "reply": "Your bill went up because you used more: 320 units this month against 210 last month, mostly in the evenings. The price per unit stayed the same. The extra charge on page 2 is a one-off meter fee.",
+        "when": "Use it for bills, letters, reports or a photo of a form. It works from the real page, so you can check its answer against it."
+      },
+      "search": {
+        "name": "Search the web",
+        "ask": "Is the city museum open this Monday?",
+        "reply": "According to the museum’s own website, it is closed on Mondays except public holidays. This Monday is not a holiday, so it will be closed.",
+        "source": "Source: city museum website",
+        "when": "Use it for anything recent: opening hours, prices, news. Open the source to check it says what Claude says."
+      },
+      "make": {
+        "name": "Make something",
+        "ask": "Make me a checklist for moving house that I can print.",
+        "reply": "I’ve made it in the panel beside our chat. You can change it, print it or share it.",
+        "panel": "Moving house checklist",
+        "items": [
+          "Book the van",
+          "Tell the bank your new address",
+          "Move the electricity account",
+          "Pack one box of essentials",
+          "Give the old keys back"
+        ],
+        "when": "Claude calls these artifacts: documents, tables and small tools that open beside the chat. You can edit them, keep them and share them."
+      },
+      "project": {
+        "name": "Start a project",
+        "ask": "Draft the invitation.",
+        "where": "In the project “Grandma’s 80th birthday”",
+        "files": [
+          "Guest list",
+          "Venue notes",
+          "Budget"
+        ],
+        "reply": "Here is an invitation for Saturday 14 June at the community hall, as in your venue notes, in the warm tone you asked for. I’ve left out the surprise, as your notes say.",
+        "when": "A project keeps files, instructions and chats on one topic together, so you don’t explain everything again each time."
+      }
+    }
+  },
+  "which": {
+    "kicker": "2 · Which tool?",
+    "title": "Pick the right tool",
+    "try": "**Try it: for each job, pick the tool you would use.**",
+    "none": "Ask a person instead",
+    "right": "Good choice.",
+    "wrong": "Try another.",
+    "jobs": [
+      {
+        "job": "Explain a 30-page insurance policy in simple words",
+        "why": "Give it the document, so it works from the real text rather than guessing."
+      },
+      {
+        "job": "Find out whether a shop is open this Sunday",
+        "why": "Opening hours change. Search, then open the source to check."
+      },
+      {
+        "job": "A weekly budget table you can print",
+        "why": "A table you can see, change and print, beside the chat."
+      },
+      {
+        "job": "Help every week with posts for your small business",
+        "why": "Put your price list and style notes in a project once; every chat starts from them."
+      },
+      {
+        "job": "Decide whether to stop a medicine your doctor prescribed",
+        "why": "Claude can help you prepare questions to ask, but this decision belongs with your doctor."
+      }
+    ]
+  },
+  "you": {
+    "kicker": "3 · Tell it about you",
+    "title": "Set it up once",
+    "why": "In Claude’s settings you can write a few lines about yourself and how you like replies, and every chat starts from them. If you switch memory on, it can also remember things from past chats. You can see, change or delete what it remembers, or switch memory off.",
+    "try": "**Try it: choose who is asking, and see the same question answered differently.**",
+    "question": "What is inflation?",
+    "asks": "Who is asking?",
+    "note": "These replies are examples we wrote to show the difference, not live AI output.",
+    "people": [
+      {
+        "who": "A teacher planning a lesson",
+        "reply": "Inflation is when prices rise over time, so the same money buys less. For 12-year-olds: if a pencil cost 10 last year and 12 now, their pocket money buys fewer pencils. Try a “class shop” game where prices go up each round."
+      },
+      {
+        "who": "A shop owner",
+        "reply": "Inflation means your costs go up: stock, rent, electricity. If your prices stay the same, your profit shrinks. Check your three biggest costs every three months and raise prices in small steps, not one big jump."
+      },
+      {
+        "who": "A retired parent",
+        "reply": "Inflation is prices slowly going up, so savings buy a little less each year. Money in an account paying very low interest loses value over time. A trusted adviser can explain options that keep up with prices."
+      }
+    ]
+  },
+  "habits": {
+    "kicker": "4 · Before you rely on it",
+    "title": "Good habits",
+    "items": [
+      "**It can be wrong, even when it searches.** Open the sources for anything that matters, as in chapter 6.",
+      "**Keep private things out.** No passwords, bank details or other people’s private information.",
+      "**Features, plans and buttons change.** For the current details, see Anthropic’s [help centre](https://support.claude.com) and its free [Claude 101 course](https://academy.claude.com/courses/claude-101)."
+    ]
+  },
+  "frontier": {
+    "intro": "Assistants that read your files, search and remember are more useful, and harder to check. Researchers are still working out how.",
+    "saw": {
+      "overreliance": "You saw how convenient it is to take the answer as given.",
+      "sycophancy-honesty": "You saw replies shaped to suit the person asking."
+    }
+  }
+}

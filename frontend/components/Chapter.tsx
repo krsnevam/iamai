@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Children, isValidElement, useCallback, useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { Children, cloneElement, isValidElement, useCallback, useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { useApi } from "@/lib/api";
 import { chapter as getChapter, nextChapter, nextOnRoute, route as getRoute } from "@/lib/course";
 import { markTry, update, useStore } from "@/lib/learner";
@@ -71,18 +71,46 @@ export function ChapterHeader({ id, lede }: { id: string; lede: ReactNode }) {
   );
 }
 
+/** How text folds; "open" keeps it all in view (for text that says what to press). */
+type Fold = "keepLast" | "keepFirst" | "all" | "open";
+
+/**
+ * A step of a chapter. The simulation leads; explanation sits one tap away:
+ * before a simulation only the last paragraph (the "try it" line) shows, after it the text folds away,
+ * and a step with no simulation shows its first paragraph.
+ */
 export function Section({ id, kicker, title, children }: { id: string; kicker?: string; title: string; children: ReactNode }) {
+  const items = Children.toArray(children);
+  const isWidget = (el: ReactNode) => isValidElement(el) && typeof el.type !== "string" && el.type !== Prose;
+  const first = items.findIndex(isWidget);
+  const shown = items.map((el, k) =>
+    isValidElement(el) && el.type === Prose && !(el.props as { fold?: Fold }).fold
+      ? cloneElement(el as ReactElement<{ fold?: Fold }>, { fold: first < 0 ? "keepFirst" : k < first ? "keepLast" : "all" })
+      : el,
+  );
   return (
     <section className="chapter-section" id={id} aria-labelledby={`h-${id}`}>
       {kicker && <p className="kicker">{kicker}</p>}
       <h2 id={`h-${id}`}>{title}</h2>
-      {children}
+      {shown}
     </section>
   );
 }
 
-export function Prose({ children }: { children: ReactNode }) {
-  return <div className="prose">{children}</div>;
+/** Text in a step. With `fold`, part of it moves into a dropdown so the simulation stays in view. */
+export function Prose({ children, fold }: { children: ReactNode; fold?: Fold }) {
+  const m = useCommon();
+  const parts = Children.toArray(children);
+  if (!fold || fold === "open" || (fold !== "all" && parts.length < 2)) return <div className="prose">{children}</div>;
+  const more = (inside: ReactNode[], label: string) => (
+    <details className="more">
+      <summary>{label}</summary>
+      <div className="prose">{inside}</div>
+    </details>
+  );
+  if (fold === "all") return more(parts, m.fold.shows);
+  if (fold === "keepFirst") return <div className="prose">{parts[0]}{more(parts.slice(1), m.fold.more)}</div>;
+  return <div className="prose">{more(parts.slice(0, -1), m.fold.why)}{parts.at(-1)}</div>;
 }
 
 export function Glossary({ words }: { words: [string, string][] }) {
