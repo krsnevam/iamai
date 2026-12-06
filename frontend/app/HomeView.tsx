@@ -67,17 +67,19 @@ export function HomeView() {
 
       <section id="routes" className="stack" aria-labelledby="routes-h" style={{ scrollMarginTop: 80 }}>
         <h2 id="routes-h">{m.routesTitle}</h2>
-        <ul className="list card routes">
+        {/* Who each route is for says enough; what it covers is the route's own text, shown as a tooltip and on the course page. */}
+        <ul className="routes">
           {ROUTES.map((r) => {
             const first = r.chapters.find(unfinished) ?? r.chapters[0];
             const mins = routeMinutes(r);
             const time = mins >= 90 ? fill(m.hours, { h: Math.round(mins / 30) / 2 }) : fill(m.minutes, { m: mins });
             return (
               <li key={r.id}>
-                <Link href={href(`/course/${first}`)} onClick={() => chooseRoute(r.id)}><strong>{course.route(r.id).title}</strong></Link>
-                {mine?.id === r.id && <span className="badge ok">{m.yourRoute}</span>}
-                <p className="small muted">{course.route(r.id).text}</p>
-                <p className="tiny muted">{fill(m.routeMeta, { n: r.chapters.length, time })}</p>
+                <Link className={`card hover tile${mine?.id === r.id ? " mine" : ""}`} href={href(`/course/${first}`)} onClick={() => chooseRoute(r.id)} title={course.route(r.id).text}>
+                  <b>{course.route(r.id).title}</b>
+                  <span className="small muted num">{time}</span>
+                  {mine?.id === r.id && <span className="badge ok">{m.yourRoute}</span>}
+                </Link>
               </li>
             );
           })}

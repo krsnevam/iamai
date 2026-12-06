@@ -525,9 +525,24 @@ a.card:hover, .card.hover:hover { transform: translateY(-2px); box-shadow: 0 6px
 @media (min-width: 720px) { .door { padding: 32px; } }
 @media (min-width: 900px) { .journey.five { grid-template-columns: repeat(5, 1fr); } }
 .journey li:nth-child(5) .dot { animation-delay: 480ms; }
-.routes li { display: flex; flex-direction: column; gap: 2px; }
-.routes li > a { align-self: flex-start; font-size: 16px; }
+.routes { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+.routes .tile { height: 100%; display: flex; flex-direction: column; gap: 6px; }
+.routes .tile b { color: var(--accent); font-size: 16px; line-height: 1.35; }
+.routes .tile.mine { border-color: var(--ok); }
 .routes .badge { align-self: flex-start; }
+/* course list: two columns where there is room */
+@media (min-width: 720px) {
+  .chapters { display: grid; grid-template-columns: 1fr 1fr; }
+}
+/* chapter opening: summary and tries one tap away */
+.peek { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
+.peek > details { padding: 10px 14px; }
+.peek > details:not([open]) { display: block; }
+.peek > details[open] { flex-basis: 100%; padding: 16px; }
+.peek summary { cursor: pointer; min-height: 24px; gap: 8px; list-style: none; }
+.peek summary::-webkit-details-marker { display: none; }
+.peek summary::after { content: "+"; color: var(--accent); font-weight: 700; margin-left: 4px; }
+.peek details[open] > summary::after { content: "−"; margin-left: auto; }
 .route-steps { padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
 /* ---------- credits */
 .dev { display: flex; gap: 16px; align-items: flex-start; }

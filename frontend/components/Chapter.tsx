@@ -30,24 +30,28 @@ export function useTries(chapterId: string) {
 export function ChapterHeader({ id, lede }: { id: string; lede: ReactNode }) {
   const c = getChapter(id);
   const m = useCommon();
-  const text = useCourseText().chapter(id);
+  const course = useCourseText();
+  const text = course.chapter(id);
+  const minutes = course.index.minutes;
   const href = useHref();
   const locale = useLocale();
   const { done } = useTries(id);
   const n = c.tries.filter((t) => done.includes(t.id)).length;
+  // The summary and the list of tries stay one tap away, so the chapter itself starts near the top of a phone screen.
   return (
     <header className="pagehead">
-      <p className="crumb"><Link href={href("/course")}>{m.header.course}</Link> / {fill(m.header.chapter, { n: c.number })}</p>
+      <p className="crumb"><Link href={href("/course")}>{m.header.course}</Link> / {fill(m.header.chapter, { n: c.number })} · {fill(minutes, { m: c.minutes })}</p>
       <h1>{text.title}</h1>
       <p className="lede">{lede}</p>
       {locale !== "en" && <p className="small muted draft-note"><Rich text={m.notes.draft} /></p>}
-      <section className="card minute stack tight" aria-labelledby="minute-h">
-        <p className="label" id="minute-h">{m.header.minute}</p>
+      <div className="peek">
+      <details className="card minute stack tight">
+        <summary className="row"><b>{m.header.minute}</b></summary>
         <ul>{text.points.map((pt) => <li key={pt}>{pt}</li>)}</ul>
         <p className="tiny muted">{fill(m.header.time, { m: c.minutes })}</p>
-      </section>
+      </details>
       <details className="card stack tight">
-        <summary className="row" style={{ cursor: "pointer" }}>
+        <summary className="row">
           <b>{m.header.tries}</b>
           <span className="progress-dots" aria-hidden="true">{c.tries.map((t) => <i key={t.id} className={done.includes(t.id) ? "on" : ""} />)}</span>
           <span className="small muted num">{fill(m.header.done, { n, total: c.tries.length })}</span>
@@ -62,6 +66,7 @@ export function ChapterHeader({ id, lede }: { id: string; lede: ReactNode }) {
         </ul>
         <p className="tiny muted">{m.header.saved}</p>
       </details>
+      </div>
     </header>
   );
 }

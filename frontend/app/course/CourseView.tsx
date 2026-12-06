@@ -36,8 +36,7 @@ export function CourseView() {
         </div>
       ) : (
         <div className="card featured stack tight">
-          <p className="label">{ix.justUse}</p>
-          <p>{ix.justUseText}</p>
+          <p><b>{ix.justUse}</b></p>
           <div className="row">
             <Link className="btn" href={href(`/course/${using.id}`)}>{course.chapter(using.id).title}</Link>
             <Link className="btn secondary" href={href("/course/everyday-ai")}>{course.chapter("everyday-ai").title}</Link>
@@ -59,8 +58,8 @@ export function CourseView() {
                 </h2>
                 <p className="small muted">{course.chapter(c.id).blurb}</p>
                 <p className="tiny muted">
-                  {fill(ix.about, { m: c.minutes })} · {done ? fill(ix.triesDone, { n: done, total: c.tries.length }) : fill(ix.triesTodo, { n: c.tries.length })}
-                  {c.kit && <> · {fill(ix.kit, { n: c.kit })}</>}
+                  {fill(ix.minutes, { m: c.minutes })}
+                  {done > 0 && done < c.tries.length && <> · {fill(ix.triesDone, { n: done, total: c.tries.length })}</>}
                 </p>
               </div>
             </li>

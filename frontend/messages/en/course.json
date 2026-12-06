@@ -7,13 +7,9 @@
     "minutes": "{m} minutes",
     "change": "Pick a different route",
     "justUse": "Just want to use ChatGPT, Claude or Gemini better?",
-    "justUseText": "Chapters 7, 8 and 9 stand on their own. Start with chapter 7: how to ask for what you want, check what you get, and keep private things private.",
     "all": "All 9 chapters",
     "chapterN": ", chapter {n}",
-    "about": "About {m} minutes",
     "triesDone": "{n} of {total} tries done",
-    "triesTodo": "{n} things to try",
-    "kit": "starter kit {n}",
     "deeper": "Want to write code, or see what AI still can’t do? [Go deeper](/explore)."
   },
   "chapters": {
