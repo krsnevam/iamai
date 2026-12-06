@@ -1,7 +1,23 @@
 # Frontier Path
 
-A local build of the *AI Frontier Learning System* design (Draft v0.1): one platform with three engines over one
-knowledge graph.
+**Learn how AI really works by playing with it.** A free website in English, Hindi and Kannada: eleven short chapters
+where you pick a chatbot's next word, sort a scam call from a real one, build a better request, watch an assistant
+choose a skill, and end at real problems researchers haven't solved yet. No maths, no setup, no account.
+
+**Try it: [iamai-neon.vercel.app](https://iamai-neon.vercel.app)**
+
+![The home page: a tiny AI that has read only nursery rhymes guesses the next word](frontend/public/share/en.png)
+
+**Who it is for:** people who lead teams and need to judge AI claims, people who aren't technical and want to use AI
+assistants well, people starting out in tech, and engineers who want to move from using AI to working on it.
+
+**Help wanted, no code needed:** native Hindi and Kannada speakers to make the translations sound natural, new
+languages, wrong or confusing sentences reported, and topic ideas. With code: chapters, starter kits and the
+open-problem map. Start with [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## How it is built
+
+One platform with three engines over one knowledge graph, from the *AI Frontier Learning System* design (Draft v0.1):
 
 - **Learning Engine** — a prerequisite graph of concepts, ten foundation modules (explanation, a pointer to
   the matching course chapter and starter kit, mastery check), six nuance labs, a Bayesian learner model, a path planner with spaced

@@ -15,6 +15,16 @@ Keep these readers in mind with everything you add:
 The home page is one thing to play with, one next step, and a door to the rest. New material goes behind
 "Go deeper" unless a first-time visitor needs it.
 
+Everyone taking part agrees to the [code of conduct](CODE_OF_CONDUCT.md). To report a security problem, see
+[SECURITY.md](SECURITY.md) instead of opening an issue.
+
+## Good first contributions
+
+- Read a Hindi or Kannada chapter aloud and fix anything that sounds stiff. Chapters 10 and 11 are the newest drafts.
+- Add a language you speak (Tamil, Telugu, Marathi, Bengali, …): see "Add a language" below.
+- Pick one sentence on the site you had to read twice and make it plainer.
+- Write one of the planned starter kits listed in `kits/planned.json`.
+
 ## Ways to help
 
 ### Without writing code
@@ -61,12 +71,13 @@ The [README](README.md) has the details.
 ## Before you open a pull request
 
 ```bash
-cd backend  && uv run ruff check . && uv run pytest
+cd backend  && uvx ruff@0.12.0 check . && uv run pytest
 cd frontend && npx tsc --noEmit && npx eslint . && npm run build
 cd frontend && node scripts/check-messages.mjs   # every language has the same messages, links and values
 ```
 
-Keep a pull request to one change, and say in a sentence or two what a visitor will see differently.
+Keep a pull request to one change, and say in a sentence or two what a visitor will see differently. The same checks
+run automatically on every pull request, so you will see there if anything needs fixing.
 
 ## Rules the project keeps
 

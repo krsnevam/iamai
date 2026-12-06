@@ -1,0 +1,56 @@
+# Runs on every pull request and on main: the same checks CONTRIBUTING.md asks for, so a contributor sees
+# straight away whether their change is ready, and the maintainer doesn't have to run them by hand.
+# Uses no secrets and calls no AI model.
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (tests and style)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      FP_SCHEDULER: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --frozen
+      - run: uvx ruff@0.12.0 check .
+      - run: uv run pytest -q
+
+  frontend:
+    name: Website (translations, types, lint, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Every language has the same messages, links and values
+        run: node scripts/check-messages.mjs
+      - run: npx tsc --noEmit
+      - run: npx eslint .
+      - run: npm run build
