@@ -2,18 +2,31 @@
 
 There is no authentication in this local build; a reviewer identifies themselves by name.
 """
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from .. import search
+from .. import config, search
 from ..db import get_db
 from ..frontier import extract, pipeline, review, status
 from ..frontier.extract import GAP_TYPES
 from ..models import Claim, Concept, GoldLabel, OpenProblem, ReviewItem, Source
 from ..seed.problems import TAXONOMY
 
-router = APIRouter(prefix="/api/review")
+
+
+def local_only_writes(request: Request) -> None:
+    """Reviewing changes the map and can start an update run, so the public site only reads.
+
+    On Vercel the database is a temporary copy of the repo snapshot, so a review there would be lost anyway,
+    and an open /pipeline/run would let anyone start runs (and spend a model key, if one were ever added).
+    Reviewers run the site locally and send the result as a pull request; the weekly GitHub Action does updates.
+    """
+    if config.ON_VERCEL and request.method not in ("GET", "HEAD", "OPTIONS"):
+        raise HTTPException(403, "Reviewing is turned off on the public site. Run it locally to review: see CONTRIBUTING.md.")
+
+
+router = APIRouter(prefix="/api/review", dependencies=[Depends(local_only_writes)])
 
 
 class Reviewer(BaseModel):
