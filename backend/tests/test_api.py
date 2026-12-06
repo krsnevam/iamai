@@ -135,3 +135,12 @@ def test_paper_page(client):
     out = client.get(f"/api/frontier/papers/{arxiv_id}").json()
     assert out["title"] == s.title and out["pdf"] == f"https://arxiv.org/pdf/{arxiv_id}" and isinstance(out["passages"], list)
     assert client.get("/api/frontier/papers/0000.00000").status_code == 404
+
+
+def test_public_site_cannot_review_or_start_runs(client, monkeypatch):
+    """On Vercel every review write, including starting a pipeline run, is refused; reading still works."""
+    from app import config
+    monkeypatch.setattr(config, "ON_VERCEL", True)
+    assert client.post("/api/review/pipeline/run", json={}).status_code == 403
+    assert client.post("/api/review/problems/hallucination-factuality/confirm", json={"reviewer": "r"}).status_code == 403
+    assert client.get("/api/review/queue").status_code == 200
